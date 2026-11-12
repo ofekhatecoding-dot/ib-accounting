@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IB Accounting Trainer</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IB Accounting">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f5ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<style>
+/* Ledger-paper study app: pale green columnar paper, ink-blue accent, red-pencil for misses.
+   Layout: one column, sticky masthead, bottom tab bar, cards with a red ledger margin line. */
+:root{
+  --paper:#f2f5ee; --sheet:#fbfcf8; --ink:#17242c; --muted:#5a6a66; --rule:#cdd9c8;
+  --accent:#1d4f7c; --accent-ink:#ffffff; --red:#b3261e; --green:#2b6a39; --amber:#9a6200;
+  --soft:#e6ede2; --redsoft:#f7e4e1; --greensoft:#e1efe2;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1512; --sheet:#151d18; --ink:#e3ebe5; --muted:#93a39b; --rule:#2a3a31;
+    --accent:#8db9e6; --accent-ink:#0c1a26; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
+    --soft:#1c2620; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1512; --sheet:#151d18; --ink:#e3ebe5; --muted:#93a39b; --rule:#2a3a31;
+  --accent:#8db9e6; --accent-ink:#0c1a26; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
+  --soft:#1c2620; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column}
+#scroller{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;text-wrap:balance;margin:0}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* masthead */
+.mast{flex:none;background:var(--paper);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;
+  border-bottom:3px double var(--ink)}
+.mast-in{max-width:720px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.01em}
+.brand{white-space:nowrap}
+.sync{white-space:nowrap}
+@media (max-width:420px){.brand small{display:none}}
+.brand small{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.06em;margin-left:6px}
+.sync{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:2px 8px;background:var(--sheet)}
+.sync.cloud{color:var(--green);border-color:var(--green)}
+.sync.warn{color:var(--amber);border-color:var(--amber)}
+
+main{max-width:720px;margin:0 auto;padding:16px}
+.view{display:flex;flex-direction:column;gap:16px}
+
+/* tab bar */
+.tabs{flex:none;background:var(--sheet);border-top:1px solid var(--rule);
+  box-shadow:0 -6px 18px rgba(0,0,0,.06);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.tabs-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:560px;width:100%;gap:4px}
+.tab{background:none;border:0;padding:6px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:11.5px;color:var(--muted);cursor:pointer}
+.tab svg{width:22px;height:22px}
+.tab[aria-current="page"]{color:var(--accent);background:var(--soft);font-weight:600}
+
+/* generic */
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--rule);background:var(--sheet);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);
+  min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.plain{background:var(--soft);color:var(--ink)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.tiny{font-size:12.5px}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.p1{color:var(--red)} .p2{color:var(--accent)} .p3{color:var(--muted)}
+hr.dbl{border:0;border-top:3px double var(--rule);margin:4px 0}
+.label{font-size:13px;font-weight:600;color:var(--muted)}
+
+/* save panel */
+.savebox{display:grid;gap:12px;border-left:4px solid var(--green)}
+.savebox.warn{border-left-color:var(--amber)}
+.savebox textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);padding:10px;font-family:var(--mono);font-size:12px}
+.toast{font-size:14px;font-weight:600}
+/* home */
+.hero h1{font-size:30px;letter-spacing:-.015em}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:12px}
+.tile .v{font-family:var(--mono);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile .k{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .m{background:var(--green)} .bar .s{background:var(--accent);opacity:.55}
+.secrow{display:grid;gap:6px}
+.plan ol{margin:0;padding-left:0;list-style:none;display:grid;gap:10px;counter-reset:wk}
+.plan li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
+.plan .wk{font-family:var(--mono);font-size:12px;color:var(--muted);border-right:2px solid var(--rule);padding-top:2px}
+.plan b{font-weight:600}
+.tips{margin:0;padding-left:18px;display:grid;gap:6px}
+
+/* flashcard: ledger paper with red margin */
+.card{position:relative;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:18px 16px 18px 30px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--soft) 27px,var(--soft) 28px);
+  min-height:220px;display:flex;flex-direction:column;gap:12px}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:1.5px;background:var(--red);opacity:.45}
+.card .q{font-family:var(--display);font-size:23px;line-height:1.3;font-weight:600}
+.ans{display:flex;flex-direction:column;gap:12px}
+.ans .model{font-size:16px}
+.keys{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.keys li{padding-left:22px;position:relative}
+.keys li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.why{border-left:3px solid var(--accent);padding:6px 10px;background:var(--soft);border-radius:0 8px 8px 0;font-size:14.5px}
+.note{border-left:3px solid var(--amber);padding:6px 10px;background:var(--soft);border-radius:0 8px 8px 0;font-size:14.5px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rate button{border:1px solid var(--rule);background:var(--sheet);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:54px}
+.rate button b{font-size:14px}
+.rate button span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rate .again b{color:var(--red)} .rate .good b{color:var(--green)}
+.progress-line{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* browse */
+details.q-item{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:0}
+details.q-item summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+details.q-item summary::-webkit-details-marker{display:none}
+details.q-item summary .qt{flex:1;font-weight:500}
+details.q-item .body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet)}
+.grp-h{font-family:var(--display);font-size:20px;margin-top:6px}
+
+/* quiz */
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--rule);background:var(--sheet);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt .lt{font-family:var(--mono);font-weight:600;color:var(--muted);min-width:16px}
+.opt.right{border-color:var(--green);background:var(--greensoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.verdict{font-weight:700}
+.verdict.ok{color:var(--green)} .verdict.no{color:var(--red)}
+.score{font-family:var(--mono);font-size:44px;font-weight:600}
+
+/* drills */
+.drill-list{display:grid;gap:8px}
+.drill-btn{text-align:left;border:1px solid var(--rule);background:var(--sheet);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.stmt{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--sheet)}
+.stmt h3{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:8px 12px;background:var(--soft);color:var(--muted)}
+.fld{display:grid;grid-template-columns:1fr 40px 96px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--rule)}
+.fld:first-of-type{border-top:0}
+.fld label{font-size:15px}
+.fld.total label{font-weight:600}
+.fld.total{border-top:1px solid var(--ink)}
+.sgn{width:40px;height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);font-family:var(--mono);font-size:18px;font-weight:600;cursor:pointer}
+.sgn.neg{color:var(--red);border-color:var(--red)}
+.fld input{width:96px;height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);padding:0 10px;text-align:right;font-family:var(--mono);font-size:16px}
+.fld.ok input{border-color:var(--green);background:var(--greensoft)}
+.fld.bad input{border-color:var(--red);background:var(--redsoft)}
+.fix{grid-column:1/-1;font-family:var(--mono);font-size:12.5px;color:var(--red);text-align:right;margin-top:-4px}
+.checks{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px}
+.checks .ok{color:var(--green)} .checks .no{color:var(--amber)}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+
+/* mock */
+.timer{display:flex;align-items:center;gap:12px}
+.ring{width:64px;height:64px}
+.ring circle{fill:none;stroke-width:6}
+.ring .bg{stroke:var(--soft)} .ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.ring.late .fg{stroke:var(--red)}
+.tleft{font-family:var(--mono);font-size:22px;font-weight:600}
+.checklist{display:grid;gap:6px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);cursor:pointer}
+.checklist input{width:20px;height:20px;margin-top:2px;accent-color:var(--green)}
+
+@media (min-width:600px){
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .card .q{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.fade{animation:fade .25s ease-out}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-in">
+  <div class="brand">IB Accounting<small>RED BOOK · CH.12–43</small></div>
+  <button class="sync" id="sync" data-go="home" aria-label="Save status">saved on device</button>
+</div></header>
+<div id="scroller"><main id="app"></main></div>
+<nav class="tabs" aria-label="Sections"><div class="tabs-in" id="tabs"></div></nav>
+
+<script>
+// Section 1: Financial Statements & Accrual Concepts
+// p: 1 = core (asked constantly), 2 = common, 3 = good to know
+window.CARDS1 = [
+{id:"gaap",s:1,p:2,t:"Filings & GAAP",q:`What is the purpose of US GAAP?`,
+a:`US GAAP is the rulebook public US companies use to prepare their financial statements. The SEC gives FASB the authority to set those rules. Because every company reports the same way, investors and lenders can compare companies fairly and trust the numbers.`,
+k:[`SEC authorizes FASB to set the rules`,`Public companies must report under US GAAP`,`Goal: consistent, comparable statements that protect investors and lenders`]},
+
+{id:"10k",s:1,p:2,t:"Filings & GAAP",q:`What are the main sections of a 10-K?`,
+a:`A 10-K has four main parts: the business overview (divisions, strategy, products, geography, risks), MD&A (management's commentary on the year's results), the financial statements, and the notes. The statements are the core three (income statement, balance sheet, cash flow statement) plus the statement of shareholders' equity and the statement of comprehensive income.`,
+k:[`Business overview incl. risk factors`,`MD&A = management's view of results`,`Core 3 statements + equity statement + comprehensive income`,`Notes = supporting detail`]},
+
+{id:"10kq",s:1,p:2,t:"Filings & GAAP",q:`What is the difference between a 10-K and a 10-Q?`,
+a:`The 10-K is the annual report: comprehensive, audited by an independent accounting firm, and filed about 60 to 90 days after year-end. The 10-Q is the quarterly report: much shorter, reviewed but not audited, and filed about 40 to 45 days after quarter-end. Companies file one 10-K and three 10-Qs a year.`,
+k:[`10-K annual, 10-Q quarterly`,`10-K audited, 10-Q only reviewed`,`10-K ~60–90 days, 10-Q ~40–45 days after period end`,`10-Q is condensed`]},
+
+{id:"3fs",s:1,p:1,t:"Three statements",q:`Walk me through the three financial statements.`,
+a:`The <b>income statement</b> shows profitability over a period: it starts with revenue, subtracts costs and expenses, and ends at net income. The <b>balance sheet</b> is a snapshot at one point in time of what the company owns (assets) and how it is funded (liabilities and shareholders' equity). The <b>cash flow statement</b> starts with net income, adjusts for non-cash items like D&A and for changes in working capital to get cash from operations, then adds cash from investing and financing to get the net change in cash.`,
+k:[`IS: revenue → net income, over a period`,`BS: assets = liabilities + equity, at a point in time`,`CFS: net income → CFO, + CFI + CFF = net change in cash`],
+w:`This is the most-asked accounting question. Keep it under 60 seconds: one or two sentences per statement, then stop. The interviewer will usually follow with "how are they connected?"`},
+
+{id:"is",s:1,p:1,t:"Income statement",q:`Walk me through the income statement.`,
+a:`Revenue minus cost of goods sold gives gross profit. Subtract operating expenses (SG&A and R&D) to get EBITDA. Subtract D&A to get operating income, or EBIT. Subtract net interest expense to get pre-tax income (EBT). Subtract taxes to get net income, the bottom line.`,
+k:[`Revenue − COGS = Gross profit`,`− SG&A − R&D = EBITDA`,`− D&A = EBIT`,`− Net interest = EBT; − Taxes = Net income`],
+w:`In real filings D&A is usually buried inside COGS and SG&A rather than shown on its own line. The order above is the "teaching" layout bankers use.`},
+
+{id:"bs",s:1,p:1,t:"Balance sheet",q:`Walk me through the balance sheet.`,
+a:`The balance sheet shows assets, liabilities and equity at a point in time, and Assets = Liabilities + Shareholders' Equity, because everything the company owns had to be funded by someone. Assets are listed by liquidity: current assets like cash, marketable securities, A/R, inventory and prepaids, then long-term assets like PP&E, intangibles and goodwill. Liabilities are listed by when they come due: current ones like A/P, accrued expenses and short-term debt, then long-term debt, deferred revenue and deferred taxes. Equity includes common stock, APIC, treasury stock and retained earnings.`,
+k:[`A = L + E (every asset was funded somehow)`,`Assets ordered by liquidity`,`Liabilities ordered by due date`,`Equity: common stock, APIC, treasury stock, retained earnings`]},
+
+{id:"ale",s:1,p:2,t:"Balance sheet",q:`What do assets, liabilities and equity each represent?`,
+a:`<b>Assets</b> are resources that bring future economic benefit, meaning future cash inflows: cash, receivables, PP&E. <b>Liabilities</b> are obligations to outside parties that will require future cash outflows, such as debt or money owed to suppliers; they are external sources of funding. <b>Equity</b> is capital from the owners plus profits the company has kept over time (retained earnings); it is the internal source of funding.`,
+k:[`Assets = future cash inflows`,`Liabilities = future cash outflows, external funding`,`Equity = owners' capital + retained earnings`]},
+
+{id:"bsitems",s:1,p:2,t:"Balance sheet",q:`What line items would you typically find on a balance sheet?`,
+a:`Current assets: cash and equivalents, marketable securities, accounts receivable, inventory, prepaid expenses. Non-current assets: PP&E, intangible assets, goodwill. Current liabilities: accounts payable, accrued expenses, short-term debt. Non-current liabilities: long-term debt, deferred revenue, deferred taxes, lease obligations. Equity: common stock, APIC, preferred stock, treasury stock, retained earnings, and accumulated other comprehensive income.`,
+k:[`Name 3–4 items in each bucket`,`Know one-line definitions of A/R, prepaids, A/P, accrued expenses, deferred revenue`,`Treasury stock = repurchased shares (reduces equity)`]},
+
+{id:"cfs",s:1,p:1,t:"Cash flow",q:`Walk me through the cash flow statement.`,
+a:`Under the indirect method there are three sections. <b>Cash from operations</b> starts with net income, adds back non-cash expenses like D&A and stock-based compensation, and adjusts for changes in working capital. <b>Cash from investing</b> includes capex, usually the largest outflow, plus acquisitions and divestitures. <b>Cash from financing</b> covers issuing or repaying debt, issuing or buying back stock, and paying dividends. The three add up to the net change in cash, which is added to beginning cash to get ending cash.`,
+k:[`Indirect method starts with net income`,`CFO: + non-cash items, ± working capital`,`CFI: capex, M&A`,`CFF: debt, equity, buybacks, dividends`,`Sum = net change in cash`]},
+
+{id:"link",s:1,p:1,t:"Three statements",q:`How are the three financial statements connected?`,
+a:`Net income from the income statement is the first line of the cash flow statement. Net income, less dividends, also flows into retained earnings on the balance sheet. The cash flow statement explains the changes in balance sheet items: working capital, PP&E through capex and depreciation, debt, and equity. Finally, ending cash on the cash flow statement becomes the cash balance on the balance sheet.`,
+k:[`IS → CFS: net income is the starting line`,`IS → BS: net income − dividends → retained earnings`,`CFS ↔ BS: working capital, capex/PP&E, debt, equity changes`,`CFS ending cash = BS cash`],
+w:`Think of it as a loop: the IS feeds the CFS, the CFS explains why the BS changed, and the BS (debt, PP&E) drives IS items like interest and depreciation.`},
+
+{id:"pickone",s:1,p:1,t:"Three statements",q:`If you had the balance sheet and could pick only one other statement, which would you choose?`,
+a:`The income statement, assuming I have both the beginning and ending balance sheets. With the income statement and the year-over-year changes in each balance sheet line, I can rebuild the cash flow statement myself. I could not rebuild the income statement from the cash flow statement.`,
+k:[`Answer: income statement`,`Condition: beginning and ending balance sheets`,`CFS can be reconstructed from IS + BS changes`]},
+
+{id:"isvcfs",s:1,p:2,t:"Cash flow",q:`Which is more important, the income statement or the cash flow statement?`,
+a:`You need both for a real analysis, but the cash flow statement is arguably more important. It reconciles accrual-based net income to what actually happened to cash, so it reveals liquidity problems and investing and financing activity that the income statement does not show.`,
+k:[`Both matter`,`CFS edges out: shows actual cash movement`,`Exposes liquidity issues the accrual IS can hide`]},
+
+{id:"analyze",s:1,p:2,t:"Cash flow",q:`If you could use only the income statement or the cash flow statement to analyze a company, which would you pick?`,
+a:`Usually the cash flow statement, because it shows true liquidity and is less exposed to the judgment calls in accrual accounting. Whether you are an equity investor or a lender, the company's ability to generate free cash flow to reinvest and pay its debts comes first. The exception is an unprofitable company: if net income, CFO and free cash flow are all negative, the income statement is more useful because you would value it on a revenue multiple.`,
+k:[`Default: cash flow statement ("cash is king")`,`Less subject to management discretion`,`Exception: unprofitable companies → use IS for revenue multiples`]},
+
+{id:"liquidity",s:1,p:2,t:"Accrual concepts",q:`Why is the income statement not enough to judge a company's liquidity?`,
+a:`Because it is built on accrual accounting. A company can report steady profits while failing to collect cash from customers who bought on credit, and the income statement would not show it. Accrual accounting also relies on management judgment, which leaves room to manage earnings. The cash flow statement fixes this by reconciling net income to actual cash.`,
+k:[`Revenue is booked before cash is collected`,`Uncollected receivables don't show on the IS`,`Management discretion → earnings management risk`,`CFS shows the real cash picture`]},
+
+{id:"inflate",s:1,p:2,t:"Accrual concepts",q:`What discretionary management decisions could inflate earnings?`,
+a:`Several: assuming longer useful lives so annual depreciation is lower; switching from LIFO to FIFO when costs are rising; avoiding write-downs of impaired assets; capitalizing costs that used to be expensed, like software development; buying back shares to lift EPS; pushing capex or R&D into the next period; and using more aggressive revenue recognition.`,
+k:[`Longer useful lives → less depreciation`,`LIFO → FIFO in rising-cost environment`,`Skipping impairments`,`Capitalizing instead of expensing`,`Buybacks to boost EPS; deferring R&D/capex; aggressive revenue recognition`]},
+
+{id:"revrec",s:1,p:1,t:"Accrual concepts",q:`Explain the revenue recognition and matching principles.`,
+a:`Under the <b>revenue recognition principle</b>, revenue is recorded when the good or service is delivered, meaning when it is earned, whether or not the customer has paid yet. Under the <b>matching principle</b>, the expenses tied to producing that revenue are recorded in the same period as the revenue.`,
+k:[`Revenue recorded when earned, not when cash arrives`,`Expenses matched to the period of the related revenue`],
+w:`Example: you sell a phone in December, the customer pays in January. Revenue is December. The cost of the phone is also December, even if you bought it in October.`},
+
+{id:"accrual",s:1,p:1,t:"Accrual concepts",q:`How does accrual accounting differ from cash-basis accounting?`,
+a:`Accrual accounting records revenue when it is earned and records the related expenses in the same period, regardless of when cash moves. Cash-basis accounting records revenue and expenses only when cash is actually received or paid, regardless of whether the product or service has been delivered.`,
+k:[`Accrual: when earned/incurred`,`Cash basis: when cash moves`,`Public companies must use accrual (GAAP)`]},
+
+{id:"cogsopex",s:1,p:2,t:"Income statement",q:`What is the difference between COGS and operating expenses?`,
+a:`COGS are the direct costs of producing the goods or delivering the services that generate revenue, such as raw materials and direct labor. Operating expenses like SG&A and R&D are indirect costs not tied to a specific unit sold: rent, corporate salaries, commissions, travel, advertising and marketing.`,
+k:[`COGS = direct costs (materials, direct labor)`,`OpEx = indirect costs (SG&A, R&D)`]},
+
+{id:"capex",s:1,p:1,t:"Depreciation & capex",q:`When do you capitalize an item versus expense it?`,
+a:`It depends on the useful life, meaning how long the benefit lasts. If a purchase benefits the company for more than one year, like a building or machine, it is capitalized as an asset and expensed gradually through depreciation or amortization. If the benefit is used up within the year, like inventory sold or employee wages, it is expensed in the period incurred.`,
+k:[`Test: does the benefit last > 1 year?`,`Yes → capitalize, then depreciate/amortize`,`No → expense immediately`]},
+
+{id:"depni",s:1,p:1,t:"Depreciation & capex",q:`If depreciation is a non-cash expense, how does it affect cash?`,
+a:`Depreciation itself doesn't use cash, since the cash left when the asset was bought. But it is tax-deductible, so it lowers taxable income and therefore taxes paid. That tax saving is a real cash benefit. On the cash flow statement it is added back to net income.`,
+k:[`Cash outflow happened at purchase (capex)`,`Depreciation reduces taxes → saves cash`,`Added back on the CFS`]},
+
+{id:"slvacc",s:1,p:2,t:"Depreciation & capex",q:`Do companies prefer straight-line or accelerated depreciation?`,
+a:`For their GAAP books, most prefer straight-line, because it records less depreciation in the early years than accelerated methods, so near-term net income and EPS look higher. Accelerated eventually records less in later years, but companies focus on near-term earnings, and a company that keeps buying new assets may never reach that flip. For tax purposes, companies typically use accelerated depreciation to lower taxes sooner.`,
+k:[`Book (GAAP): straight-line → higher early earnings`,`Tax: accelerated → lower early taxes`,`This gap creates deferred tax liabilities`]},
+
+{id:"salvage",s:1,p:3,t:"Depreciation & capex",q:`How does the salvage value assumption affect depreciation?`,
+a:`Straight-line depreciation equals the asset's cost minus salvage value, divided by useful life. Most companies assume zero salvage value, which makes the depreciable amount, and therefore annual depreciation and its tax benefit, as large as possible.`,
+k:[`Annual dep = (Cost − Salvage) ÷ Useful life`,`Zero salvage → higher depreciation, bigger tax shield`]},
+
+{id:"land",s:1,p:2,t:"Depreciation & capex",q:`Do companies depreciate land?`,
+a:`No. Land is treated as having an indefinite useful life, so it is never depreciated, even though it is a long-term asset.`,
+k:[`No`,`Indefinite useful life`]},
+
+{id:"dep10",s:1,p:1,t:"Three statements",q:`Walk me through how a $10 increase in depreciation flows through the three statements (30% tax rate).`,
+a:`<b>IS:</b> EBIT falls by $10. At a 30% tax rate, net income falls by $7.<br><b>CFS:</b> Net income is down $7, but you add back the $10 of non-cash depreciation, so cash is up $3.<br><b>BS:</b> Assets: cash up $3, PP&E down $10, so assets are down $7. Equity: retained earnings down $7. Both sides are down $7, so it balances.`,
+k:[`IS: NI −$7`,`CFS: −7 + 10 = +$3 cash`,`BS: cash +3, PP&E −10 → assets −7; RE −7`],
+w:`The pattern (−7 / +3 / balances at −7) repeats for any non-cash, tax-deductible expense: write-downs, PIK interest, impairments. Learn it once and reuse it.`},
+
+{id:"fmvppe",s:1,p:2,t:"Depreciation & capex",q:`A machine cost $5M and has $3M of accumulated depreciation. Its fair market value is now $20M. What is it carried at under GAAP?`,
+a:`$2 million. Under US GAAP, PP&E stays at historical cost less accumulated depreciation; you can't write it up to market value. Only certain liquid financial assets are marked to fair value.`,
+k:[`$5M − $3M = $2M`,`Historical cost principle`,`No write-ups of PP&E under US GAAP`],
+n:`IFRS allows PP&E revaluation, but don't raise it unless asked.`},
+
+{id:"growthcapex",s:1,p:2,t:"Depreciation & capex",q:`What is the difference between growth capex and maintenance capex?`,
+a:`Growth capex is discretionary spending to expand: new locations, new capacity, new customers. It tends to rise in economic expansions and fall in contractions. Maintenance capex is the spending required just to keep the business running as it is, such as repairing or replacing equipment.`,
+k:[`Growth = discretionary, expansion`,`Maintenance = required to sustain current operations`]},
+
+{id:"amort",s:1,p:2,t:"Intangibles & goodwill",q:`Which intangible assets are amortized?`,
+a:`Intangibles with a finite life: customer lists, copyrights, trademarks with a set term, and patents. They are amortized over their useful life, the same idea as depreciation but for non-physical assets. Goodwill is not amortized under GAAP for public companies.`,
+k:[`Finite-life intangibles are amortized`,`Examples: patents, customer lists, copyrights`,`Goodwill: not amortized (public cos)`]},
+
+{id:"goodwill",s:1,p:1,t:"Intangibles & goodwill",q:`What is goodwill and how is it created?`,
+a:`Goodwill is created in an acquisition when the buyer pays more than the fair market value of the target's net identifiable assets. It is the premium, recorded so the balance sheet still balances. If you pay $500M for a company whose net assets are worth $450M at fair value, you record $50M of goodwill.`,
+k:[`Purchase price − FMV of net identifiable assets`,`Only created through acquisitions`,`Example: $500M − $450M = $50M`]},
+
+{id:"gwamort",s:1,p:2,t:"Intangibles & goodwill",q:`Can companies amortize goodwill?`,
+a:`Public companies can't under GAAP. Goodwill is treated as having an indefinite life, like land, so instead of amortizing it they test it for impairment at least once a year. Private companies can elect to amortize it, and for tax purposes goodwill can be amortized over 15 years in some cases.`,
+k:[`Public cos: no, annual impairment test`,`Private cos: may elect to amortize`,`Tax: can be amortized over 15 years in some deals`]},
+
+{id:"going",s:1,p:3,t:"Accrual concepts",q:`What is the going concern assumption?`,
+a:`Accounting assumes the company will keep operating into the foreseeable future rather than be liquidated. That's why assets are valued on the cash flows they will generate in ongoing use, not on what they'd fetch in a fire sale.`,
+k:[`Company assumed to continue indefinitely`,`Assets valued for ongoing use, not liquidation`]},
+
+{id:"conserv",s:1,p:3,t:"Accrual concepts",q:`Explain the principle of conservatism.`,
+a:`Accountants should be cautious and need solid evidence before recording revenue or gains. When in doubt, it is better to understate revenue and assets and overstate expenses and liabilities than the reverse. This builds a slight downward bias into estimates.`,
+k:[`Need evidence and a measurable amount to recognize revenue`,`Understate assets/revenue rather than overstate`,`Recognize losses early, gains only when realized`]},
+
+{id:"histcost",s:1,p:3,t:"Accrual concepts",q:`Why are most assets recorded at historical cost?`,
+a:`The historical cost principle says assets stay at their original purchase price, not current market value. It is the most consistent and verifiable method, and avoids constant revaluations that would make balance sheets volatile.`,
+k:[`Original purchase price, not market value`,`Objective and verifiable`,`Avoids volatility from constant revaluation`]},
+
+{id:"fv2008",s:1,p:3,t:"Accrual concepts",q:`What role did fair-value accounting play in the 2008 subprime crisis?`,
+a:`Mark-to-market rules (FAS 157) required financial institutions to value illiquid securities at current market prices. When prices for mortgage-backed securities and related derivatives collapsed, banks had to take large write-downs, which hurt their capital, forced more selling, and pushed prices down further, creating a domino effect.`,
+k:[`FAS 157 = mark-to-market`,`Illiquid MBS/CDS marked down sharply`,`Write-downs → capital hits → forced selling → spiral`]},
+
+{id:"intintang",s:1,p:2,t:"Intangibles & goodwill",q:`Why aren't a company's internally built intangibles, like its brand, on its balance sheet?`,
+a:`Under the objectivity principle, only verifiable values go on the statements. A brand or internally developed IP has no objective price, so it isn't recorded. The exception is when intangibles are acquired: the purchase price gives an observable value, so part of it can be allocated to those intangibles.`,
+k:[`Objectivity: only verifiable values`,`Internally built brand/IP = no reliable value`,`Acquired intangibles do get recorded`]},
+
+{id:"price10",s:1,p:1,t:"Balance sheet",q:`If a company's share price rises 10%, what happens to its balance sheet?`,
+a:`Nothing. The balance sheet shows the book value of equity, meaning assets minus liabilities based on historical accounting, not market value. The share price drives market capitalization, which is set by investors in the market and is usually far higher than book value.`,
+k:[`No change`,`BS shows book value, not market cap`,`Book equity = Total assets − Total liabilities`]},
+
+{id:"aris",s:1,p:2,t:"Working capital items",q:`Does accounts receivable appear on the income statement?`,
+a:`Not as a line item. It is captured indirectly in revenue, since revenue includes sales made on credit that haven't been collected yet. To see A/R itself, look at the balance sheet for the balance and the cash flow statement for the change.`,
+k:[`No A/R line on the IS`,`Credit sales are inside revenue`,`BS shows balance, CFS shows change`]},
+
+{id:"arcash",s:1,p:1,t:"Working capital items",q:`Why is an increase in accounts receivable a reduction of cash on the cash flow statement?`,
+a:`Net income includes all revenue, including sales customers haven't paid for yet. If A/R went up, more of that revenue was on credit and hasn't come in as cash. So on the cash flow statement you subtract the increase in A/R from net income to get to actual cash.`,
+k:[`Net income includes credit sales`,`Higher A/R = revenue earned but not collected`,`Subtract the increase to get to cash`],
+w:`Rule of thumb: an increase in an operating asset uses cash; an increase in an operating liability provides cash.`},
+
+{id:"defrev",s:1,p:1,t:"Working capital items",q:`What is deferred revenue?`,
+a:`Deferred, or unearned, revenue is cash a company has collected from customers for products or services it hasn't delivered yet. It sits as a liability until delivery, then turns into revenue. Examples are gift cards, subscriptions paid upfront, and the right to future software updates. If a $500 phone includes $20 of future software updates, the company collects $500 cash, books $480 of revenue now, and holds $20 as deferred revenue.`,
+k:[`Cash received before delivery`,`It's a liability`,`Becomes revenue when delivered`,`Examples: gift cards, subscriptions`]},
+
+{id:"drvsar",s:1,p:1,t:"Working capital items",q:`Why is deferred revenue a liability while accounts receivable is an asset?`,
+a:`With deferred revenue, the customer has already paid and the company still owes them a product or service, so it is an obligation, a liability. With A/R, the company has already delivered and is just waiting for the customer to pay, so it is a claim on future cash, an asset.`,
+k:[`Deferred revenue: paid, not delivered → company owes → liability`,`A/R: delivered, not paid → customer owes → asset`]},
+
+{id:"apcash",s:1,p:1,t:"Working capital items",q:`Why is an increase in accounts payable shown as a cash inflow?`,
+a:`An increase in A/P means the company has received goods or services but hasn't paid for them yet. The expense is already in net income, but the cash hasn't left. Until the bill is paid, the company holds onto that cash, so the increase is added back on the cash flow statement.`,
+k:[`Expense recorded but cash not yet paid`,`Company keeps the cash for now`,`Increase in A/P → add to cash`]},
+
+{id:"intcfs",s:1,p:2,t:"Cash flow",q:`Which section of the cash flow statement captures interest expense?`,
+a:`Cash from operations, indirectly. There is no separate interest line; interest expense reduces net income on the income statement, and net income is the starting line of the cash flow statement. (Debt principal repayments, by contrast, go in cash from financing.)`,
+k:[`Cash from operations, via net income`,`Not a separate line`,`Principal repayment is CFF, interest is not`]},
+
+{id:"dividend",s:1,p:1,t:"Three statements",q:`What happens to the three statements when a company pays a dividend?`,
+a:`<b>IS:</b> No change. Dividends are not an expense; at most, dividends per share are shown below net income.<br><b>CFS:</b> Cash from financing falls by the dividend amount, lowering ending cash.<br><b>BS:</b> Cash falls by the dividend, and retained earnings fall by the same amount. It balances.`,
+k:[`IS: no impact`,`CFS: CFF outflow`,`BS: cash ↓, retained earnings ↓`]},
+
+{id:"invis",s:1,p:3,t:"Inventory",q:`Does inventory appear on the income statement?`,
+a:`Not as a line item. It shows up indirectly through COGS, which reflects the inventory used up in the period, regardless of when it was purchased. The balance sheet shows inventory balances, and the cash flow statement shows the change.`,
+k:[`No inventory line on IS`,`Captured in COGS when sold`,`BS: balance; CFS: change`]},
+
+{id:"invcfs",s:1,p:1,t:"Inventory",q:`How is an increase in inventory treated on the cash flow statement?`,
+a:`As a cash outflow in cash from operations. If inventory went up, the company bought more than it expensed through COGS. That extra purchase used cash that net income doesn't reflect.`,
+k:[`Increase in inventory = use of cash`,`Shows in CFO`,`Purchases exceeded what was expensed`]},
+
+{id:"lifo",s:1,p:2,t:"Inventory",q:`What is the difference between LIFO and FIFO, and how do they affect net income?`,
+a:`FIFO (first in, first out) assumes the oldest inventory is sold first; LIFO (last in, first out) assumes the newest is sold first. When costs are <b>rising</b>, FIFO expenses the older, cheaper units, so COGS is lower and net income higher; LIFO gives higher COGS and lower net income. When costs are <b>falling</b>, it reverses: FIFO gives higher COGS and lower net income.`,
+k:[`FIFO = oldest cost hits COGS first`,`LIFO = newest cost hits COGS first`,`Rising costs: FIFO → higher NI, LIFO → lower NI (and lower taxes)`,`Falling costs: the reverse`],
+n:`LIFO is allowed under US GAAP but banned under IFRS.`},
+
+{id:"avgcost",s:1,p:3,t:"Inventory",q:`What is the average cost method of inventory accounting?`,
+a:`Each unit is assigned the same weighted-average cost: total cost of inventory available divided by the number of units, ignoring when each was bought. It sits between FIFO and LIFO and suits high-volume, identical products, not unique items with very different costs.`,
+k:[`Weighted-average cost per unit`,`Compromise between FIFO and LIFO`,`Best for identical, high-volume goods`]},
+
+{id:"re",s:1,p:1,t:"Equity & EPS",q:`How do you calculate retained earnings for the current period?`,
+a:`Ending retained earnings equal prior-period retained earnings plus net income minus dividends. Retained earnings are the cumulative profits a company has kept since inception rather than paying out.`,
+k:[`RE = Prior RE + Net income − Dividends`]},
+
+{id:"retention",s:1,p:3,t:"Equity & EPS",q:`What is the retention ratio and how does it relate to the payout ratio?`,
+a:`The retention ratio is the share of net income the company keeps: (net income − dividends) ÷ net income. The dividend payout ratio is the share paid out: dividends ÷ net income. The two add up to 100%.`,
+k:[`Retention = (NI − Dividends) ÷ NI`,`Payout = Dividends ÷ NI`,`Retention + Payout = 1`]},
+
+{id:"eps",s:1,p:2,t:"Equity & EPS",q:`What are the two ways to calculate EPS?`,
+a:`<b>Basic EPS</b> = (net income − preferred dividends) ÷ basic weighted-average common shares. <b>Diluted EPS</b> uses the same numerator but divides by diluted weighted-average shares, which include in-the-money options, warrants and convertible securities that could become common shares. Diluted is the more conservative and accurate measure.`,
+k:[`Numerator: NI − preferred dividends`,`Basic: basic weighted-avg shares`,`Diluted: adds options, warrants, convertibles`]},
+
+{id:"edgar",s:1,p:3,t:"Filings & GAAP",q:`Where can you find public companies' financial reports?`,
+a:`In the US, on SEC EDGAR, free: each company files a 10-K annually and three 10-Qs. Other countries vary; Canada has SEDAR and the UK has Companies House. Otherwise analysts use data providers like Bloomberg, Capital IQ or FactSet, or the company's investor relations site.`,
+k:[`SEC EDGAR (free)`,`Canada: SEDAR; UK: Companies House`,`Paid: Bloomberg, CapIQ, FactSet`]},
+
+{id:"proxy",s:1,p:3,t:"Filings & GAAP",q:`What is a proxy statement?`,
+a:`The proxy statement (Form DEF 14A) is filed before a shareholder meeting to ask for shareholder votes. It discloses what shareholders are voting on, plus executive and director compensation and other governance matters.`,
+k:[`Filed before shareholder meetings`,`Solicits votes`,`Discloses executive/board compensation`]},
+
+{id:"8k",s:1,p:3,t:"Filings & GAAP",q:`What is an 8-K and when is it filed?`,
+a:`An 8-K, the "current report," is filed within about four business days of a material event shareholders should know about: an acquisition, an asset sale, bankruptcy, a tender offer, a senior executive or director leaving, or an SEC investigation.`,
+k:[`Material, unscheduled events`,`Within ~4 business days`,`E.g., M&A, bankruptcy, exec departure`]},
+
+{id:"ifrs",s:1,p:3,t:"Filings & GAAP",q:`Why does understanding US GAAP vs. IFRS matter more and more?`,
+a:`US companies follow US GAAP (set by FASB), while most of the world, 140+ countries, uses IFRS (set by the IASB). It matters because of globalization and pressure toward one global standard, because investors increasingly invest overseas, and because cross-border M&A means comparing companies that report under different rules.`,
+k:[`US GAAP (FASB) vs IFRS (IASB, 140+ countries)`,`Globalization`,`Cross-border investing`,`Cross-border M&A`]}
+];
+
+// Section 2: Financial Statement Analysis
+window.CARDS2 = [
+{id:"margins",s:2,p:1,t:"Margins & EBITDA",q:`What are the most common profitability margins?`,
+a:`<b>Gross margin</b> = gross profit ÷ revenue: what's left after direct costs. <b>Operating margin</b> = EBIT ÷ revenue: profitability from operations, independent of capital structure and taxes. <b>Net margin</b> = net income ÷ revenue: after everything, so it is affected by debt and taxes. <b>EBITDA margin</b> = EBITDA ÷ revenue: the most used for benchmarking because it also excludes non-cash D&A.`,
+k:[`Gross = GP ÷ Revenue`,`Operating = EBIT ÷ Revenue`,`Net = NI ÷ Revenue`,`EBITDA margin most common for comparing peers`]},
+
+{id:"line",s:2,p:2,t:"Margins & EBITDA",q:`What do "above the line" and "below the line" mean?`,
+a:`"The line" is operating income. Items <b>above the line</b> reflect core operating performance before financing choices and taxes, like EBITDA and EBIT, which is why they're used to compare companies with different capital structures. Items <b>below the line</b> include non-operating items like interest, other income and taxes; net income is a below-the-line metric.`,
+k:[`The line = operating income (EBIT)`,`Above: operations (EBITDA, EBIT)`,`Below: interest, non-operating items, taxes → net income`]},
+
+{id:"ebitdaocf",s:2,p:1,t:"Margins & EBITDA",q:`Is EBITDA a good proxy for operating cash flow?`,
+a:`It's the most widely used proxy, but it has real gaps. It adds back D&A, usually the largest non-cash expense, but it ignores capex, changes in working capital, and taxes and interest actually paid. Standard EBITDA also doesn't add back stock-based compensation, though "adjusted EBITDA" often does. For a true cash view, look at cash from operations or free cash flow.`,
+k:[`Widely used proxy, imperfect`,`Ignores capex`,`Ignores working capital changes`,`Ignores cash taxes and interest`]},
+
+{id:"nonrec",s:2,p:2,t:"Margins & EBITDA",q:`What are some examples of non-recurring items?`,
+a:`Legal settlements (gains or losses), restructuring charges, inventory write-downs and asset impairments. Adjusting for them, often called "scrubbing" the financials, shows the company's normal, ongoing performance.`,
+k:[`Legal settlements`,`Restructuring`,`Write-downs, impairments`,`Purpose: normalize earnings`]},
+
+{id:"litig",s:2,p:3,t:"Margins & EBITDA",q:`When adjusting for non-recurring items, do you always add back litigation expense?`,
+a:`No, it depends on the industry. For a pharmaceutical company, lawsuits are a regular part of doing business, so litigation costs are arguably recurring and shouldn't be added back. Deciding what is non-recurring is a judgment call.`,
+k:[`Not always`,`Industry-dependent (e.g., pharma)`,`Judgment call`]},
+
+{id:"organic",s:2,p:2,t:"Margins & EBITDA",q:`What is the difference between organic and inorganic growth?`,
+a:`Organic growth comes from the business itself: new markets, better pricing, better sales and marketing, new products. Inorganic growth comes from M&A. It is usually faster, and can bring synergies like new customers and cross-selling, but it depends on finding and integrating deals.`,
+k:[`Organic = internal efforts`,`Inorganic = acquisitions`,`Inorganic often faster, adds synergies`]},
+
+{id:"capexdep",s:2,p:2,t:"Margins & EBITDA",q:`How does the relationship between capex and depreciation change as a company matures?`,
+a:`High-growth companies spend heavily on growth capex, so capex is well above depreciation (ratio far above 1). As growth slows, most capex becomes maintenance capex, and the capex-to-depreciation ratio moves toward 1.`,
+k:[`Growth stage: capex ≫ depreciation`,`Mature: capex ≈ depreciation (ratio → 1)`,`Mature capex is mostly maintenance`]},
+
+{id:"wc",s:2,p:1,t:"Working capital",q:`What is working capital?`,
+a:`Working capital = current assets − current liabilities. It measures whether a company can cover its near-term obligations with its near-term resources. More current assets relative to current liabilities generally means lower liquidity risk.`,
+k:[`WC = Current assets − Current liabilities`,`Measures short-term liquidity`]},
+
+{id:"nwc",s:2,p:1,t:"Working capital",q:`Why are cash and debt excluded from net working capital?`,
+a:`Because they're not operating items. Cash and short-term investments are closer to investing activity, since they earn interest. Debt, including the revolver, is financing. Net working capital focuses on the operating items that move with the business: A/R, inventory, prepaids, A/P, accrued expenses. NWC = operating current assets − operating current liabilities.`,
+k:[`Cash = investing-like`,`Debt = financing`,`NWC = operating CA − operating CL`]},
+
+{id:"negwc",s:2,p:2,t:"Working capital",q:`Is negative working capital a bad sign?`,
+a:`It depends. It can be a sign of strength: collecting from customers fast, turning inventory quickly, and paying suppliers slowly (common at retailers and subscription businesses). But it can also mean trouble: big payables coming due with little cash, low inventory, and few receivables, so the company may need outside funding soon.`,
+k:[`Needs context`,`Good: fast collections, quick inventory turns, strong supplier terms`,`Bad: bills due with no cash to pay them`]},
+
+{id:"dnwc",s:2,p:1,t:"Working capital",q:`What does the change in net working capital tell you about cash flow?`,
+a:`It tells you how far cash flow will differ from accrual net income. If NWC increases, operating assets grew or operating liabilities shrank, and that ties up cash, so cash flow is lower than net income. If NWC decreases, cash is released and cash flow is higher.`,
+k:[`Increase in NWC = cash outflow`,`Decrease in NWC = cash inflow`,`Cash impact = Prior NWC − Current NWC`]},
+
+{id:"dso",s:2,p:2,t:"Working capital",q:`Which ratios measure working capital efficiency?`,
+a:`<b>DIH/DIO</b> (days inventory) = inventory ÷ COGS × 365: how long inventory sits before it's sold. Lower is better. <b>DSO</b> = A/R ÷ revenue × 365: how long it takes to collect from customers. Lower is better. <b>DPO</b> = A/P ÷ COGS × 365: how long the company takes to pay suppliers. Higher means more bargaining power and more cash kept.`,
+k:[`DIO = Inventory ÷ COGS × 365 (lower better)`,`DSO = A/R ÷ Revenue × 365 (lower better)`,`DPO = A/P ÷ COGS × 365 (higher better)`]},
+
+{id:"ccc",s:2,p:2,t:"Working capital",q:`What is the cash conversion cycle?`,
+a:`CCC = DIO + DSO − DPO. It is the number of days between paying for inventory and collecting cash from the sale. Lower is better: it means the company converts its investment into cash quickly and has leverage with suppliers.`,
+k:[`CCC = DIO + DSO − DPO`,`Lower is better`]},
+
+{id:"fcwc",s:2,p:3,t:"Forecasting",q:`How would you forecast working capital line items?`,
+a:`Tie each item to its driver using historical ratios. A/R uses DSO and revenue; inventory uses DIO and COGS; A/P uses DPO and COGS. Prepaids and accrued expenses are usually a percentage of SG&A or revenue. Deferred revenue and other current items are a percentage of revenue. Base assumptions on historical averages or trends; for example, forecast A/R = (DSO ÷ 365) × forecast revenue.`,
+k:[`A/R ↔ revenue (DSO)`,`Inventory, A/P ↔ COGS (DIO, DPO)`,`Accrued/prepaids ↔ SG&A or revenue`,`Use historical averages or trends`]},
+
+{id:"fccapex",s:2,p:3,t:"Forecasting",q:`How would you forecast capex and D&A in a model?`,
+a:`The simple way: capex as a percentage of revenue, and D&A as a percentage of revenue or of capex, guided by history, management guidance and industry norms. The detailed way: build a depreciation waterfall that tracks existing PP&E and each year's new capex over its useful life. Amortization needs useful-life assumptions, often found in the footnotes.`,
+k:[`Simple: % of revenue`,`Detailed: depreciation waterfall`,`Use history, guidance, industry norms`]},
+
+{id:"fcppe",s:2,p:2,t:"Forecasting",q:`How would you forecast PP&E and intangible assets?`,
+a:`With roll-forward schedules. Ending PP&E = beginning PP&E + capex − depreciation (adjusting for any asset sales or write-downs). Ending intangibles = beginning intangibles + purchases − amortization. Intangible purchases are irregular, so rely on management guidance; without it, assume none.`,
+k:[`EOP PP&E = BOP + Capex − Depreciation`,`EOP Intangibles = BOP + Purchases − Amortization`,`No guidance → assume no new intangibles`]},
+
+{id:"quick",s:2,p:2,t:"Liquidity & credit",q:`What is the difference between the current ratio and the quick ratio?`,
+a:`Both test whether short-term assets can cover short-term obligations. <b>Current ratio</b> = current assets ÷ current liabilities; above 1 is generally healthy. <b>Quick ratio</b> (acid test) is stricter: (cash + A/R + short-term investments) ÷ current liabilities. It leaves out inventory and prepaids, which can't be turned into cash quickly and reliably.`,
+k:[`Current = CA ÷ CL`,`Quick = (Cash + A/R + ST investments) ÷ CL`,`Quick excludes inventory`]},
+
+{id:"crmislead",s:2,p:3,t:"Liquidity & credit",q:`When might the current ratio be misleading?`,
+a:`When the cash includes the minimum amount needed to run the business, or restricted cash that can't be used. When short-term investments are illiquid and can only be sold at a discount. When A/R includes receivables that likely won't be collected but haven't been written off.`,
+k:[`Minimum operating cash counted`,`Restricted cash`,`Illiquid investments`,`Bad A/R not written off`]},
+
+{id:"negre",s:2,p:2,t:"Liquidity & credit",q:`Is negative retained earnings bad?`,
+a:`Not necessarily. Startups and high-growth companies often have accumulated losses because they invest heavily in R&D, sales and capex. A mature company can also have negative retained earnings because it returned more capital through dividends and buybacks than it earned.`,
+k:[`Not necessarily`,`Early-stage losses`,`Large dividends/buybacks`]},
+
+{id:"profbk",s:2,p:1,t:"Liquidity & credit",q:`How can a profitable company go bankrupt?`,
+a:`Profit isn't cash. A company can be profitable on paper but run out of cash if it can't collect receivables, has to pay suppliers upfront, or ties up cash in inventory. If financing then dries up, as in 2008, it can't bridge the gap. A profitable company can also default if it took on more debt than its cash flow can service.`,
+k:[`Profit ≠ cash (timing mismatch)`,`Working capital drains cash`,`Financing dries up`,`Too much debt to service`]},
+
+{id:"roaroe",s:2,p:2,t:"Returns & turnover",q:`What do ROA and ROE measure?`,
+a:`Both measure how efficiently management generates profit. <b>ROA</b> = net income ÷ average total assets: profit per dollar of assets. <b>ROE</b> = net income ÷ average shareholders' equity: profit per dollar of equity capital. Higher than peers suggests better use of resources.`,
+k:[`ROA = NI ÷ Avg total assets`,`ROE = NI ÷ Avg equity`,`Compare against peers`]},
+
+{id:"roarel",s:2,p:2,t:"Returns & turnover",q:`What is the relationship between ROA and ROE?`,
+a:`Leverage. With no debt, assets equal equity, so ROA equals ROE. When debt funds part of the assets, equity is a smaller base than assets, so the same net income is a bigger percentage of equity, and ROE rises above ROA. (Interest on the debt lowers net income, which offsets some of that.)`,
+k:[`No debt → ROA = ROE`,`Debt → equity < assets → ROE > ROA`,`ROE = ROA × (Assets ÷ Equity)`],
+n:`The PDF's wording here ("due to increased cash") is muddled. The clean explanation is the smaller equity base: ROE = ROA × equity multiplier.`},
+
+{id:"roecalc",s:2,p:2,t:"Returns & turnover",q:`A company has 10% ROA and a 50/50 debt-to-equity mix. What is its ROE?`,
+a:`20%. Say total assets are $100: 10% ROA means $10 of net income. Half the assets are funded with debt, so equity is $50. ROE = $10 ÷ $50 = 20%.`,
+k:[`Assume $100 assets → $10 NI`,`Equity = $50`,`ROE = 20%`]},
+
+{id:"avgden",s:2,p:3,t:"Returns & turnover",q:`Why use averages in the denominator of ROA and ROE?`,
+a:`Net income covers a whole period, but assets and equity come from the balance sheet, a single point in time. Averaging the beginning and ending balances better matches the denominator to the period the income was earned.`,
+k:[`IS = period, BS = point in time`,`Average fixes the timing mismatch`]},
+
+{id:"roashort",s:2,p:3,t:"Returns & turnover",q:`What are the shortcomings of ROA and ROE for comparisons?`,
+a:`They're only meaningful against peers with similar growth, margins and risk. They work best for established companies in mature industries with lots of comparable peers; for high-growth or unusual businesses they can mislead.`,
+k:[`Need truly comparable peers`,`Best for mature, stable industries`]},
+
+{id:"roic",s:2,p:2,t:"Returns & turnover",q:`What does ROIC measure?`,
+a:`ROIC = NOPAT ÷ invested capital. It answers: how much does the company earn on each dollar invested in the business? If ROIC is consistently above the cost of capital (WACC), management is allocating capital well, and over the long run that suggests a competitive advantage.`,
+k:[`ROIC = NOPAT ÷ Invested capital`,`Compare to WACC`,`ROIC > WACC = value creation`]},
+
+{id:"assetturn",s:2,p:3,t:"Returns & turnover",q:`What does the asset turnover ratio measure?`,
+a:`Revenue ÷ average total assets: how many dollars of sales each dollar of assets generates. Higher is better, though it can be distorted by big capex or asset sales.`,
+k:[`Revenue ÷ Avg total assets`,`Higher is better`,`Distorted by capex/asset sales`]},
+
+{id:"invturn",s:2,p:3,t:"Returns & turnover",q:`What does inventory turnover measure, and how is it different from DIO?`,
+a:`Inventory turnover = COGS ÷ average inventory: how many times inventory is sold and replaced in a period. DIO expresses the same idea in days: how long, on average, it takes to sell inventory. Roughly, DIO = 365 ÷ inventory turnover.`,
+k:[`Turnover = COGS ÷ Avg inventory (times per year)`,`DIO = days to sell`,`DIO ≈ 365 ÷ turnover`]},
+
+{id:"arturn",s:2,p:3,t:"Returns & turnover",q:`What does accounts receivable turnover measure?`,
+a:`Revenue ÷ average A/R: how many times a year the company collects its average receivables. Higher is better; it means customers pay quickly.`,
+k:[`Revenue ÷ Avg A/R`,`Higher is better`]},
+
+{id:"apturn",s:2,p:3,t:"Returns & turnover",q:`What does accounts payable turnover measure? Is higher or lower better?`,
+a:`COGS ÷ average A/P: how quickly the company pays its suppliers. A higher number means it pays faster, so cash leaves sooner. From a cash standpoint, lower (longer credit terms) is generally preferable.`,
+k:[`COGS ÷ Avg A/P`,`Higher = pays faster`,`Lower generally better for cash`]},
+
+{id:"credit",s:2,p:2,t:"Liquidity & credit",q:`What ratios would you look at for credit analysis?`,
+a:`Four groups. <b>Liquidity:</b> current, quick and cash ratios. <b>Leverage/solvency:</b> debt/EBITDA, debt/assets, debt/equity. <b>Coverage:</b> interest coverage (EBIT or EBITDA ÷ interest), debt service coverage, fixed charge coverage. <b>Profitability:</b> margins, ROA, ROE, ROIC.`,
+k:[`Liquidity`,`Leverage (Debt/EBITDA)`,`Coverage (EBITDA/Interest)`,`Profitability`]},
+
+{id:"creditratio",s:2,p:2,t:"Liquidity & credit",q:`What are the two main types of credit ratios for default risk?`,
+a:`<b>Leverage ratios</b> compare debt to a cash flow measure or capital: total debt/EBITDA, senior debt/EBITDA, net debt/EBITDA, debt/equity, debt/total capital. <b>Interest coverage ratios</b> measure the ability to pay interest: EBIT/interest, EBITDA/interest, (EBITDA − capex)/interest. Higher coverage is better; above about 2.0x is a common floor.`,
+k:[`Leverage: Debt ÷ EBITDA (lower is safer)`,`Coverage: EBITDA ÷ Interest (higher is safer)`,`Coverage ideally > 2.0x`]},
+
+{id:"dscr",s:2,p:3,t:"Liquidity & credit",q:`How do you calculate the debt service coverage ratio (DSCR)?`,
+a:`A common version: DSCR = (EBITDA − capex) ÷ (mandatory principal repayment + interest expense). Above 1.0x means cash flow covers required debt payments; below 1.0x is a warning sign.`,
+k:[`(EBITDA − Capex) ÷ (Principal + Interest)`,`> 1.0x = covered`]},
+
+{id:"fccr",s:2,p:3,t:"Liquidity & credit",q:`How do you calculate the fixed charge coverage ratio (FCCR)?`,
+a:`FCCR = (EBIT + lease charges) ÷ (lease charges + interest expense). It tests whether earnings cover fixed obligations like rent and leases as well as interest. Higher means more creditworthy.`,
+k:[`(EBIT + Lease) ÷ (Lease + Interest)`,`Higher is better`]}
+];
+
+// Section 3: Advanced Accounting
+window.CARDS3 = [
+{id:"issueeps",s:3,p:2,t:"EPS & taxes",q:`How does issuing new shares affect EPS?`,
+a:`More shares means lower EPS, all else equal. The cash raised could earn some interest income and nudge net income up, but returns on cash are low, so the dilution usually wins. If shares are issued to buy a company, the target's net income is added too, so the deal can be accretive or dilutive depending on how much income comes in versus how many shares are issued.`,
+k:[`Share count ↑ → EPS ↓`,`Interest on new cash is small`,`In stock M&A: accretive or dilutive`]},
+
+{id:"buybackeps",s:3,p:2,t:"EPS & taxes",q:`How does a share buyback affect EPS?`,
+a:`Fewer shares means higher EPS. If the buyback is funded with cash, the company loses the interest it would have earned on that cash, which slightly lowers net income. That effect is small, so EPS still goes up overall.`,
+k:[`Share count ↓ → EPS ↑`,`Lost interest income slightly lowers NI`,`Net effect: EPS rises`]},
+
+{id:"etr",s:3,p:2,t:"EPS & taxes",q:`What is the difference between the effective and marginal tax rate?`,
+a:`The <b>effective tax rate</b> is the tax expense on the income statement divided by pre-tax income: the average rate the company actually bore. The <b>marginal tax rate</b> is the rate on the last dollar of taxable income, set by the statutory rate of the jurisdiction. The US federal corporate rate is a flat 21%, plus state taxes.`,
+k:[`Effective = Tax expense ÷ EBT`,`Marginal = rate on the next dollar`,`US federal corporate rate: 21%`]},
+
+{id:"etrdiff",s:3,p:2,t:"EPS & taxes",q:`Why are effective and marginal tax rates usually different?`,
+a:`Because book income (GAAP) and taxable income (IRS) are calculated under different rules. The effective rate uses GAAP pre-tax income, so the tax provision on the income statement rarely equals the cash taxes actually paid.`,
+k:[`Book income ≠ taxable income`,`Different GAAP vs tax rules`,`Tax provision ≠ cash taxes`]},
+
+{id:"etrex",s:3,p:3,t:"EPS & taxes",q:`Give specific examples of why book and tax rates differ.`,
+a:`Depreciation: straight-line for books but accelerated for taxes, so tax depreciation is higher early on. NOLs: past losses carried forward reduce taxes in later years. Bad debt: a write-off may hit the income statement before it's deductible for tax. Each of these creates deferred tax assets or liabilities.`,
+k:[`Straight-line vs accelerated depreciation`,`NOL carryforwards`,`Bad debt timing`]},
+
+{id:"dtl",s:3,p:1,t:"Deferred taxes",q:`What are deferred tax liabilities (DTLs)?`,
+a:`A DTL arises when a company's GAAP tax expense is higher than the tax it actually pays now, because of a temporary timing difference, so it expects to pay more tax later. The classic cause is depreciation: accelerated for taxes, straight-line for books. Early on, tax depreciation is bigger, so cash taxes are lower than book taxes. Later the difference reverses and the DTL unwinds to zero.`,
+k:[`Book tax expense > cash taxes paid today`,`Temporary timing difference`,`Classic cause: accelerated tax depreciation`,`Reverses over the asset's life`]},
+
+{id:"dta",s:3,p:1,t:"Deferred taxes",q:`What are deferred tax assets (DTAs)?`,
+a:`A DTA arises when a company pays more tax now than its GAAP tax expense shows, or expects future tax savings, because of a timing difference. The classic cause is net operating losses (NOLs): a company with a loss gets no refund today but can use the loss to cut future taxes. As it earns profits and uses the NOLs, the DTA reverses. Revenue recognition differences can also create DTAs, since tax rules can require recognition on cash received.`,
+k:[`Future tax savings`,`Classic cause: NOL carryforwards`,`Also: revenue taxed before booked under GAAP`,`Reverses as the company uses them`]},
+
+{id:"nol",s:3,p:3,t:"Deferred taxes",q:`How do NOLs work under current US tax rules?`,
+a:`NOLs from tax years after 2017 can be carried forward indefinitely, but each year they can only offset up to 80% of taxable income. The 2020 CARES Act temporarily allowed losses from 2018–2020 to be carried back up to five years for refunds; that was a one-time pandemic relief measure.`,
+k:[`Post-2017 NOLs: carry forward indefinitely`,`Capped at 80% of taxable income per year`,`CARES Act carryback was temporary (2018–2020 losses)`],
+n:`Dated topic in the PDF. Unlikely to be asked in detail; know the 80% / indefinite rule.`},
+
+{id:"taxplan",s:3,p:3,t:"EPS & taxes",q:`What is the current US corporate tax picture?`,
+a:`The federal corporate rate is a flat 21%, set by the 2017 Tax Cuts and Jobs Act, plus state taxes (combined roughly 25–26% on average). The Inflation Reduction Act of 2022 added a 15% corporate alternative minimum tax on book income for companies averaging over $1 billion of adjusted financial statement income.`,
+k:[`Federal rate: 21% (TCJA 2017)`,`~25–26% combined with state`,`15% CAMT for $1B+ book income (IRA 2022)`],
+n:`The PDF covers Biden's 2020–21 proposals (28% rate, $100M threshold). Those were not enacted as proposed. Use the current facts here instead.`},
+
+{id:"sbc",s:3,p:1,t:"Equity & EPS",q:`Does paying employees in stock really cost the company nothing?`,
+a:`No. Stock-based compensation is a non-cash expense: it reduces taxable income and is added back on the cash flow statement. But it has a real cost: it creates new shares, which dilutes existing shareholders and makes each share worth less.`,
+k:[`Non-cash, added back on CFS`,`Tax-deductible`,`Real cost = dilution to shareholders`]},
+
+{id:"contra",s:3,p:3,t:"Write-downs",q:`Define contra-liability, contra-asset and contra-equity, with examples.`,
+a:`Each is an account that offsets a normal account. <b>Contra-asset</b> reduces an asset: accumulated depreciation, or the allowance for doubtful accounts. <b>Contra-liability</b> reduces a liability: debt issuance (financing) fees netted against debt and amortized over the loan's life. <b>Contra-equity</b> reduces equity: treasury stock from buybacks.`,
+k:[`Contra-asset: accumulated depreciation, allowance for doubtful accounts`,`Contra-liability: capitalized financing fees`,`Contra-equity: treasury stock`]},
+
+{id:"allowance",s:3,p:2,t:"Write-downs",q:`What is the allowance for doubtful accounts?`,
+a:`It is management's estimate of the receivables that customers won't pay. It's a contra-asset that reduces A/R on the balance sheet, so A/R shows a realistic amount that will turn into cash, and losses are recognized gradually rather than all at once.`,
+k:[`Estimate of uncollectible A/R`,`Contra-asset`,`Shows realistic collectible A/R`]},
+
+{id:"writedown",s:3,p:2,t:"Write-downs",q:`What is the difference between a write-down and a write-off?`,
+a:`A <b>write-down</b> reduces an impaired asset's value when its fair value falls below book value, but the asset still has some value, e.g., inventory damaged in a small fire. A <b>write-off</b> takes the asset to zero and removes it, e.g., uncollectible receivables or stolen inventory.`,
+k:[`Write-down: partial reduction`,`Write-off: to zero, removed`]},
+
+{id:"wd100",s:3,p:1,t:"Three statements",q:`Walk me through a $100 inventory write-down (30% tax rate).`,
+a:`<b>IS:</b> The $100 charge goes through COGS, so EBIT falls $100 and net income falls $70.<br><b>CFS:</b> Net income down $70, add back the $100 non-cash write-down, so cash is up $30.<br><b>BS:</b> Cash up $30, inventory down $100, so assets are down $70. Retained earnings down $70. Balanced.`,
+k:[`IS: NI −70`,`CFS: −70 + 100 = +30`,`BS: cash +30, inventory −100; RE −70`],
+w:`Same shape as the $10 depreciation question. Cash goes up because of the tax saving.`},
+
+{id:"buybldg",s:3,p:1,t:"Three statements",q:`How does buying a building affect the three statements?`,
+a:`<b>IS:</b> No immediate impact, because the purchase is capitalized.<br><b>CFS:</b> The purchase is a capex outflow in cash from investing, reducing cash.<br><b>BS:</b> Cash goes down and PP&E goes up by the same amount. In later years, depreciation reduces net income (with a tax benefit) and PP&E.`,
+k:[`IS: nothing at purchase`,`CFS: CFI outflow`,`BS: cash ↓, PP&E ↑`,`Later: depreciation`]},
+
+{id:"sellbldg",s:3,p:1,t:"Three statements",q:`Walk me through selling a building with a $6M book value for $10M (25% tax rate).`,
+a:`<b>IS:</b> A $4M gain on sale. After 25% tax ($1M), net income is up $3M.<br><b>CFS:</b> Net income +$3M, minus the $4M non-cash gain in CFO (so CFO is −$1M, reflecting the tax paid). Cash from investing shows the full $10M proceeds. Net cash +$9M.<br><b>BS:</b> Cash +$9M, PP&E −$6M, so assets are +$3M. Retained earnings +$3M. Balanced.`,
+k:[`Gain = 10 − 6 = $4M; NI +3 after tax`,`CFO: +3 − 4 = −1`,`CFI: +10`,`Cash +9, PP&E −6 → assets +3 = RE +3`],
+w:`Why subtract the gain? The whole $10M of cash is already in investing. If you left the $4M gain in net income too, you'd count it twice.`},
+
+{id:"debtppe",s:3,p:1,t:"Three statements",q:`A company issues $100M of debt and uses $50M to buy PP&E. Walk through Year 0 and the end of Year 1. (5% interest, no principal repayment, 5-year straight-line life, no salvage, 40% tax.)`,
+a:`<b>Year 0:</b> IS: no change. CFS: CFI −$50M, CFF +$100M, net cash +$50M. BS: cash +$50M and PP&E +$50M, so assets +$100M; debt +$100M. Balanced.<br><b>End of Year 1:</b> IS: depreciation $10M ($50M ÷ 5) plus interest $5M (5% × $100M) means pre-tax income −$15M; at 40% tax, net income −$9M. CFS: −$9M + $10M depreciation = cash +$1M. BS: cash +$1M, PP&E −$10M, so assets −$9M; retained earnings −$9M. Balanced.`,
+k:[`Y0: cash +50, PP&E +50, debt +100`,`Y1: dep 10 + interest 5 = −15 pre-tax → NI −9`,`Y1: cash +1, PP&E −10, RE −9`]},
+
+{id:"poc",s:3,p:3,t:"Leases & investments",q:`What are the two revenue recognition methods for long-term projects?`,
+a:`<b>Percentage of completion:</b> recognize revenue as work progresses. It's by far the most common, and requires reasonably assured collection and reliable estimates of total cost and completion. <b>Completed contract:</b> recognize all revenue only when the project is done. Rarely used in the US because it understates revenue that has been earned.`,
+k:[`% of completion: most common`,`Completed contract: rare`]},
+
+{id:"gwimp",s:3,p:2,t:"Intangibles & goodwill",q:`What does it tell you if a company keeps recording goodwill impairments?`,
+a:`Goodwill only changes when it's impaired, meaning the acquired business is worth less than thought. One impairment can be bad luck. Repeated impairments suggest management has a habit of overpaying for acquisitions or struggles to integrate them.`,
+k:[`Acquired assets worth less than paid`,`Pattern = overpaying or poor integration`]},
+
+{id:"restricted",s:3,p:3,t:"Leases & investments",q:`What is restricted cash? Give an example.`,
+a:`Cash set aside for a specific purpose that the company can't freely use. It's shown separately from regular cash with a disclosure. Example: a lender requires the borrower to keep 10% of a credit line in a separate account or escrow as long as the line is open.`,
+k:[`Not freely usable`,`Shown separately with disclosure`,`E.g., minimum balance required by a lender`]},
+
+{id:"finlease",s:3,p:2,t:"Leases & investments",q:`How are finance leases accounted for?`,
+a:`The lessee records a lease liability equal to the present value of future lease payments, and an equal right-of-use asset, as if it borrowed money to buy the asset. On the income statement, the payment is split into depreciation of the asset and implied interest on the liability, not shown as rent. Each payment reduces the liability like a debt principal payment.`,
+k:[`BS: PV of payments as liability + matching asset`,`IS: depreciation + interest (not rent)`,`Treated like debt-financed purchase`]},
+
+{id:"oplease",s:3,p:2,t:"Leases & investments",q:`How are operating leases accounted for under US GAAP?`,
+a:`Since 2019, operating leases also go on the balance sheet: a lease liability and a right-of-use asset, just like finance leases. The difference is the income statement: operating leases show a single straight-line lease (rent) expense in operating expenses, and the payment flows through cash from operations.`,
+k:[`On the BS since 2019 (ASC 842)`,`IS: single rent expense in OpEx`,`Cash: CFO`],
+n:`IFRS 16 doesn't have operating leases for lessees; all are treated like finance leases.`},
+
+{id:"interco",s:3,p:2,t:"Leases & investments",q:`What are the three types of intercompany investments?`,
+a:`By ownership: <b>Under 20%:</b> passive investment in securities, with no significant influence. <b>20% to 50%:</b> equity method; recorded as "investment in affiliates" at cost, then adjusted for the investor's share of the investee's earnings. <b>Over 50%:</b> consolidation; the target's full financials are combined with the parent's, and the portion owned by others is shown as non-controlling interest.`,
+k:[`< 20%: investment in securities`,`20–50%: equity method`,`> 50%: consolidate, record NCI`]},
+
+{id:"secclass",s:3,p:3,t:"Leases & investments",q:`What are the three classifications of investment securities?`,
+a:`<b>Trading:</b> short-term; marked to market, with unrealized gains and losses on the income statement. <b>Available-for-sale:</b> marked to market, but unrealized gains and losses go to accumulated other comprehensive income on the balance sheet until sold. <b>Held-to-maturity:</b> debt securities held to maturity; carried at amortized cost, not marked to market.`,
+k:[`Trading: MTM through IS`,`AFS: MTM through OCI`,`HTM: amortized cost, debt only`],
+n:`Under current US GAAP, equity investments generally go through net income at fair value; AFS mainly applies to debt securities now.`},
+
+{id:"costexempt",s:3,p:3,t:"Leases & investments",q:`Name an asset that's exempt from the historical cost principle.`,
+a:`Marketable securities. They're highly liquid and traded on exchanges, so they're marked to their current market value rather than kept at cost.`,
+k:[`Marketable securities`,`Mark-to-market`]},
+
+{id:"trapped",s:3,p:3,t:"EPS & taxes",q:`What is trapped cash?`,
+a:`Cash multinationals keep overseas, historically to avoid US taxes when bringing it home (repatriation). Apple once held around $250 billion abroad, much of it in Ireland. The 2017 tax reform reduced the incentive, but many companies still keep large amounts abroad.`,
+k:[`Cash held overseas`,`Avoids repatriation taxes`,`Apple example`]},
+
+{id:"software",s:3,p:3,t:"Leases & investments",q:`When can a company capitalize software development costs?`,
+a:`For internal-use software, during the application development stage (e.g., coding). For software to be sold, once "technological feasibility" is reached. Capitalized costs are then amortized over the software's useful life, like an intangible asset.`,
+k:[`Internal use: application development stage`,`For sale: after technological feasibility`,`Amortized over useful life`]},
+
+{id:"pik",s:3,p:2,t:"Debt features",q:`What is PIK interest?`,
+a:`Paid-in-kind interest isn't paid in cash; it's added to the loan balance. That conserves cash now, but the principal grows every year, so more is owed at maturity and future interest is calculated on a larger balance.`,
+k:[`Interest added to the debt balance`,`Saves cash now`,`Principal grows (compounding)`]},
+
+{id:"piktoggle",s:3,p:3,t:"Debt features",q:`What is a PIK toggle note?`,
+a:`A note that lets the borrower choose each period whether to pay interest in cash or as PIK (added to principal). Everything accrued must still be repaid at maturity.`,
+k:[`Borrower chooses cash or PIK each period`,`All accrued amounts due at maturity`]},
+
+{id:"pik100",s:3,p:1,t:"Three statements",q:`Walk me through $100 of PIK interest (30% tax rate).`,
+a:`<b>IS:</b> Interest expense up $100, pre-tax income down $100, net income down $70.<br><b>CFS:</b> Net income −$70, add back the $100 non-cash PIK interest, so cash is up $30.<br><b>BS:</b> Cash +$30 on the assets side. Debt +$100 (PIK accrues to principal) and retained earnings −$70, so liabilities plus equity are +$30. Balanced.`,
+k:[`IS: NI −70`,`CFS: +30 cash`,`BS: cash +30 = debt +100, RE −70`]},
+
+{id:"oid",s:3,p:3,t:"Debt features",q:`What is an original issue discount (OID)?`,
+a:`A "sweetener" for lenders: debt is issued below face value, typically 1–2% lower. For $100 of debt, the lender pays only $98 or $99 but is owed $100. The discount is amortized over the loan's term, similar to financing fees.`,
+k:[`Debt issued below face`,`Typically 1–2%`,`Amortized over the term`]},
+
+{id:"circ",s:3,p:3,t:"Modeling",q:`Why do circular references appear in financial models?`,
+a:`A circularity happens when a cell depends on itself. The classic case is interest: interest expense is based on average debt, including the revolver; but the revolver draw depends on cash flow, which depends on net income, which depends on interest expense.`,
+k:[`Cell depends on itself`,`Interest ↔ revolver ↔ cash flow`]},
+
+{id:"sharecount",s:3,p:3,t:"Modeling",q:`How would you forecast basic and diluted share count?`,
+a:`Basic: start with beginning shares, add planned issuances and subtract planned buybacks, each converted to shares by dividing dollars by an estimated share price. The share price can be grown with consensus EPS growth. Diluted: a simple approach is to hold the historical gap between diluted and basic shares constant.`,
+k:[`EOP = BOP + Issued $ ÷ price − Buyback $ ÷ price`,`Price grown with EPS growth`,`Dilution: straight-line historical gap`]},
+
+{id:"impprice",s:3,p:3,t:"Modeling",q:`How can you estimate a company's implied share price from EPS?`,
+a:`Multiply forecast EPS by an assumed P/E multiple, conservatively today's P/E or slightly lower. Cross-check by growing today's price at the consensus EPS growth rate. Both assume a constant P/E, so it's a rough estimate.`,
+k:[`Price = EPS × P/E`,`Use current P/E (or slight contraction)`]},
+
+{id:"pension",s:3,p:3,t:"Leases & investments",q:`What are the two types of pension plans and how does the accounting differ?`,
+a:`<b>Defined contribution:</b> the employer pays set contributions; simple, the expense is recorded in SG&A. <b>Defined benefit:</b> the employer promises a set benefit in retirement, so it must estimate the contributions needed. If cash contributions are less than the pension expense, a liability builds; if more, a prepaid asset. Those GAAP-vs-tax differences create DTAs and DTLs.`,
+k:[`DC: fixed contributions, simple expense`,`DB: promised benefit, estimates required`,`DB creates pension assets/liabilities`]}
+];
+
+// Multiple choice. c = index of correct option. r = related flashcard id.
+window.MCQ = [
+// ---- Section 1
+{s:1,r:"is",q:`Which order is correct on a standard income statement?`,
+o:[`Revenue → Gross profit → EBITDA → EBIT → EBT → Net income`,`Revenue → EBITDA → Gross profit → EBIT → EBT → Net income`,`Revenue → Gross profit → EBIT → EBITDA → EBT → Net income`,`Revenue → Gross profit → EBITDA → EBT → EBIT → Net income`],c:0,
+e:`Subtract COGS for gross profit, operating expenses for EBITDA, D&A for EBIT, interest for EBT, and taxes for net income.`},
+{s:1,r:"link",q:`Which item links the income statement directly to the start of the cash flow statement?`,
+o:[`Net income`,`Revenue`,`EBITDA`,`Retained earnings`],c:0,
+e:`The indirect cash flow statement begins with net income, then adjusts for non-cash items and working capital.`},
+{s:1,r:"link",q:`How does net income reach the balance sheet?`,
+o:[`Through retained earnings (net of dividends)`,`Through common stock`,`Through accounts receivable`,`It doesn't reach the balance sheet`],c:0,
+e:`Ending RE = beginning RE + net income − dividends. That's the IS → BS link.`},
+{s:1,r:"dep10",q:`Depreciation rises by $10 and the tax rate is 30%. What happens to cash?`,
+o:[`Up $3`,`Down $7`,`Down $10`,`No change`],c:0,
+e:`Net income falls $7, but you add back the $10 non-cash expense: −7 + 10 = +3. The tax saving is real cash.`},
+{s:1,r:"dep10",q:`Same $10 depreciation increase (30% tax). How do the balance sheet sides change?`,
+o:[`Assets −$7; liabilities + equity −$7`,`Assets −$10; liabilities + equity −$10`,`Assets +$3; liabilities + equity +$3`,`Assets −$7; liabilities −$7`],c:0,
+e:`Cash +3 and PP&E −10 gives assets −7. Retained earnings fall by the $7 drop in net income.`},
+{s:1,r:"arcash",q:`Accounts receivable increased by $20 during the year. On the cash flow statement this is:`,
+o:[`A $20 reduction to cash from operations`,`A $20 addition to cash from operations`,`A $20 outflow in cash from investing`,`Not shown`],c:0,
+e:`Revenue in net income included $20 not yet collected. An increase in an operating asset uses cash, so subtract it.`},
+{s:1,r:"apcash",q:`Accounts payable increased by $15. Effect on cash from operations?`,
+o:[`+$15`,`−$15`,`No effect`,`It goes in financing`],c:0,
+e:`The expense is in net income but the cash hasn't been paid yet. An increase in an operating liability provides cash.`},
+{s:1,r:"drvsar",q:`Why is deferred revenue a liability?`,
+o:[`The company has been paid but still owes the customer a product or service`,`The customer still owes the company money`,`It will never become revenue`,`It's a type of debt with interest`],c:0,
+e:`Cash came in first; the obligation to deliver remains. A/R is the reverse: delivered, not paid, so an asset.`},
+{s:1,r:"capex",q:`What mainly determines whether a cost is capitalized or expensed?`,
+o:[`Whether its benefit lasts more than one year`,`Whether it was paid in cash`,`Its dollar size`,`Whether it's tax-deductible`],c:0,
+e:`Multi-year benefit → capitalize and depreciate/amortize. Short-term benefit → expense now.`},
+{s:1,r:"land",q:`Which of these assets is NOT depreciated?`,
+o:[`Land`,`Buildings`,`Machinery`,`Vehicles`],c:0,
+e:`Land is treated as having an indefinite useful life.`},
+{s:1,r:"fmvppe",q:`Machine: $5M cost, $3M accumulated depreciation, $20M market value. Carrying value under US GAAP?`,
+o:[`$2M`,`$5M`,`$17M`,`$20M`],c:0,
+e:`US GAAP keeps PP&E at historical cost less accumulated depreciation. No write-ups.`},
+{s:1,r:"goodwill",q:`An acquirer pays $500M for a company whose net identifiable assets have a fair value of $450M. Goodwill recorded?`,
+o:[`$50M`,`$450M`,`$500M`,`$0, goodwill is only created internally`],c:0,
+e:`Goodwill = purchase price − FMV of net identifiable assets.`},
+{s:1,r:"gwamort",q:`How do US public companies treat goodwill after an acquisition?`,
+o:[`Test it for impairment at least annually; no amortization`,`Amortize over 15 years`,`Amortize over 40 years`,`Write it off immediately`],c:0,
+e:`Goodwill is treated as indefinite-lived for public companies. (Private companies may elect to amortize.)`},
+{s:1,r:"price10",q:`A company's share price jumps 10%. What happens to its balance sheet?`,
+o:[`Nothing`,`Equity rises 10%`,`Assets rise 10%`,`Goodwill rises`],c:0,
+e:`The balance sheet carries book value of equity, not market cap.`},
+{s:1,r:"dividend",q:`A company pays a $20 dividend. Which is true?`,
+o:[`No IS impact; CFF −20; cash −20 and retained earnings −20`,`IS expense of $20; CFO −20`,`No IS impact; CFO −20; cash −20 and liabilities −20`,`Net income falls $20; retained earnings unchanged`],c:0,
+e:`Dividends are a distribution, not an expense. They're a financing outflow and come out of retained earnings.`},
+{s:1,r:"lifo",q:`Inventory costs have been rising. Which method gives HIGHER net income?`,
+o:[`FIFO`,`LIFO`,`They're identical`,`Average cost always gives the highest`],c:0,
+e:`FIFO expenses the older, cheaper units first, so COGS is lower and net income higher.`},
+{s:1,r:"invcfs",q:`Inventory increased by $30. On the cash flow statement:`,
+o:[`CFO decreases by $30`,`CFO increases by $30`,`CFI decreases by $30`,`No effect`],c:0,
+e:`Building inventory uses cash; purchases exceeded what went through COGS.`},
+{s:1,r:"pickone",q:`You have beginning and ending balance sheets and may choose one more statement. Best choice?`,
+o:[`Income statement, because you can rebuild the cash flow statement`,`Cash flow statement, because you can rebuild the income statement`,`Statement of shareholders' equity`,`It doesn't matter`],c:0,
+e:`IS + balance sheet changes let you reconstruct the CFS. The reverse doesn't work.`},
+{s:1,r:"revrec",q:`Under accrual accounting, when is revenue recognized?`,
+o:[`When the good or service is delivered (earned)`,`When cash is received`,`When the invoice is paid in full`,`At the end of the fiscal year`],c:0,
+e:`Revenue recognition principle. Cash timing doesn't matter.`},
+{s:1,r:"intcfs",q:`Where does interest expense appear on the cash flow statement?`,
+o:[`Indirectly in cash from operations, through net income`,`In cash from financing`,`In cash from investing`,`It's added back as non-cash`],c:0,
+e:`Interest reduces net income, the first line of CFO. Debt principal repayment, not interest, is in CFF.`},
+{s:1,r:"10kq",q:`Which statement about 10-Ks and 10-Qs is correct?`,
+o:[`10-Ks are audited; 10-Qs are reviewed but unaudited`,`Both are audited`,`10-Qs are audited; 10-Ks are not`,`Neither is audited`],c:0,
+e:`10-K: annual, audited. 10-Q: quarterly, reviewed only.`},
+{s:1,r:"eps",q:`Diluted EPS differs from basic EPS because it:`,
+o:[`Includes potentially dilutive securities like options and convertibles in the share count`,`Excludes preferred dividends from the numerator`,`Uses EBIT instead of net income`,`Uses year-end shares instead of weighted average`],c:0,
+e:`Same numerator, larger denominator that includes in-the-money options, warrants and convertibles.`},
+{s:1,r:"re",q:`Prior retained earnings $100, net income $30, dividends $10. Ending retained earnings?`,
+o:[`$120`,`$130`,`$140`,`$110`],c:0,
+e:`100 + 30 − 10 = 120.`},
+
+// ---- Section 2
+{s:2,r:"margins",q:`Why is EBITDA margin the most common margin for comparing peers?`,
+o:[`It's independent of capital structure and taxes and excludes non-cash D&A`,`It includes interest expense`,`It's the same as cash flow`,`It's required by GAAP`],c:0,
+e:`Removing interest, taxes and D&A makes companies with different financing and asset bases more comparable.`},
+{s:2,r:"ebitdaocf",q:`Which is NOT captured by EBITDA?`,
+o:[`Capital expenditures`,`Revenue`,`COGS`,`SG&A`],c:0,
+e:`EBITDA ignores capex, working capital changes, cash interest and cash taxes.`},
+{s:2,r:"nwc",q:`Why are cash and debt excluded from net working capital?`,
+o:[`They're non-operating: cash is investing-like and debt is financing`,`They're too small to matter`,`GAAP forbids including them`,`They're long-term items`],c:0,
+e:`NWC focuses on operating items like A/R, inventory, A/P and accrued expenses.`},
+{s:2,r:"dnwc",q:`Net working capital increased by $40 this year. Effect on cash flow?`,
+o:[`Cash flow is $40 lower than it would otherwise be`,`Cash flow is $40 higher`,`No effect`,`Only investing cash flow changes`],c:0,
+e:`An increase in NWC means cash is tied up in operating assets (or liabilities shrank).`},
+{s:2,r:"ccc",q:`DIO = 40, DSO = 30, DPO = 25. Cash conversion cycle?`,
+o:[`45 days`,`95 days`,`35 days`,`15 days`],c:0,
+e:`CCC = DIO + DSO − DPO = 40 + 30 − 25 = 45.`},
+{s:2,r:"dso",q:`Revenue is $365M and A/R is $30M. DSO?`,
+o:[`30 days`,`12 days`,`365 days`,`10 days`],c:0,
+e:`DSO = A/R ÷ Revenue × 365 = 30 ÷ 365 × 365 = 30.`},
+{s:2,r:"dso",q:`For which working capital metric is a HIGHER number usually better for the company's cash?`,
+o:[`DPO`,`DSO`,`DIO`,`Cash conversion cycle`],c:0,
+e:`Paying suppliers later keeps cash in the business longer.`},
+{s:2,r:"quick",q:`The quick ratio differs from the current ratio because it excludes:`,
+o:[`Inventory (and other less-liquid current assets)`,`Cash`,`Accounts receivable`,`Current liabilities`],c:0,
+e:`Quick = (Cash + A/R + ST investments) ÷ current liabilities.`},
+{s:2,r:"roecalc",q:`ROA is 10% and the company is funded 50% debt, 50% equity. ROE (ignoring interest)?`,
+o:[`20%`,`10%`,`5%`,`15%`],c:0,
+e:`$100 assets → $10 NI; equity $50; 10 ÷ 50 = 20%.`},
+{s:2,r:"roarel",q:`Adding debt to a company's capital structure (holding net income constant) tends to:`,
+o:[`Raise ROE relative to ROA`,`Lower ROE relative to ROA`,`Make ROA and ROE equal`,`Have no effect on ROE`],c:0,
+e:`ROE = ROA × (Assets ÷ Equity). A smaller equity base raises ROE.`},
+{s:2,r:"roic",q:`Management is creating value when:`,
+o:[`ROIC exceeds WACC`,`ROIC equals WACC`,`ROA exceeds ROE`,`Debt/EBITDA rises`],c:0,
+e:`Earning more on invested capital than it costs signals good capital allocation.`},
+{s:2,r:"profbk",q:`What's the most common way a profitable company goes bankrupt?`,
+o:[`It runs out of cash (working capital drain or too much debt) and can't get financing`,`Its net income turns slightly negative for one quarter`,`Its share price falls`,`It pays a dividend`],c:0,
+e:`Profit isn't cash. Timing mismatches and debt service can drain liquidity.`},
+{s:2,r:"capexdep",q:`For a mature, low-growth company, the capex-to-depreciation ratio tends toward:`,
+o:[`About 1x`,`Well above 3x`,`Zero`,`Negative`],c:0,
+e:`Most capex is maintenance, roughly replacing what wears out.`},
+{s:2,r:"creditratio",q:`Which is an interest coverage ratio?`,
+o:[`EBITDA ÷ Interest expense`,`Total debt ÷ EBITDA`,`Debt ÷ Equity`,`Current assets ÷ Current liabilities`],c:0,
+e:`Coverage = ability to pay interest. Debt/EBITDA is a leverage ratio.`},
+{s:2,r:"line",q:`Which metric is "below the line"?`,
+o:[`Net income`,`EBITDA`,`EBIT`,`Gross profit`],c:0,
+e:`The line is operating income. Net income reflects interest, other items and taxes.`},
+{s:2,r:"litig",q:`Should a pharma company's litigation expense be added back as non-recurring?`,
+o:[`Usually not; lawsuits are a recurring part of that industry`,`Always`,`Only if over $1M`,`Only under IFRS`],c:0,
+e:`Whether something is non-recurring depends on the business.`},
+
+// ---- Section 3
+{s:3,r:"dtl",q:`A company uses accelerated depreciation for taxes and straight-line for its books. Early in the asset's life this creates:`,
+o:[`A deferred tax liability`,`A deferred tax asset`,`Goodwill`,`No difference`],c:0,
+e:`Higher tax depreciation → lower cash taxes now than book tax expense → owe more later (DTL).`},
+{s:3,r:"dta",q:`What typically creates a deferred tax asset?`,
+o:[`Net operating losses that can reduce future taxes`,`Accelerated tax depreciation`,`Issuing debt`,`Paying dividends`],c:0,
+e:`NOL carryforwards are the classic DTA.`},
+{s:3,r:"wd100",q:`$100 inventory write-down, 30% tax. Change in cash?`,
+o:[`+$30`,`−$70`,`−$100`,`$0`],c:0,
+e:`NI −70, add back 100 non-cash → +30 from the tax saving.`},
+{s:3,r:"pik100",q:`$100 of PIK interest, 30% tax. How does the balance sheet balance?`,
+o:[`Cash +30 = Debt +100 and retained earnings −70`,`Cash −100 = Debt −100`,`Cash +30 = Retained earnings +30`,`Cash −70 = Retained earnings −70`],c:0,
+e:`PIK adds to debt (+100); net income −70 reduces RE; net L+E = +30, matching cash +30.`},
+{s:3,r:"sellbldg",q:`Sell a building with $6M book value for $10M, 25% tax. Net change in cash?`,
+o:[`+$9M`,`+$10M`,`+$4M`,`+$3M`],c:0,
+e:`$10M proceeds less $1M tax on the $4M gain. On the CFS: CFO −1 (3 − 4), CFI +10.`},
+{s:3,r:"sellbldg",q:`In the building sale, why is the $4M gain subtracted in cash from operations?`,
+o:[`The full $10M is already in investing, so keeping the gain in CFO would double count it`,`Gains are always taxed at 100%`,`Gains aren't real income`,`To reduce net income`],c:0,
+e:`Gain is non-cash within net income; the actual proceeds go in CFI.`},
+{s:3,r:"debtppe",q:`$100M debt at 5%, $50M PP&E over 5 years, 40% tax. Year 1 change in net income?`,
+o:[`−$9M`,`−$15M`,`−$5M`,`−$10M`],c:0,
+e:`Depreciation 10 + interest 5 = 15 pre-tax; × (1 − 40%) = 9.`},
+{s:3,r:"sbc",q:`What is the real cost of stock-based compensation?`,
+o:[`Dilution of existing shareholders`,`A cash outflow in operations`,`Higher interest expense`,`None, it's free`],c:0,
+e:`It's non-cash and tax-deductible, but new shares reduce each existing share's claim.`},
+{s:3,r:"buybackeps",q:`A buyback funded with excess cash usually:`,
+o:[`Raises EPS, because the share-count drop outweighs lost interest income`,`Lowers EPS`,`Leaves EPS unchanged`,`Raises net income`],c:0,
+e:`Fewer shares; slightly lower NI from lost interest; net EPS up.`},
+{s:3,r:"interco",q:`A company owns 35% of another company. Which accounting method?`,
+o:[`Equity method`,`Full consolidation`,`Investment in securities (fair value)`,`Proportional consolidation`],c:0,
+e:`20–50% = significant influence = equity method. Over 50% = consolidate.`},
+{s:3,r:"interco",q:`A parent owns 80% of a subsidiary. How is the other 20% shown?`,
+o:[`As non-controlling interest in equity`,`As a liability`,`It isn't shown`,`As goodwill`],c:0,
+e:`Consolidate 100% of the subsidiary's financials, then show the outside owners' share as NCI.`},
+{s:3,r:"oplease",q:`Under US GAAP, how does an operating lease hit the income statement?`,
+o:[`A single straight-line lease (rent) expense`,`Depreciation plus interest expense`,`Not at all`,`Only interest expense`],c:0,
+e:`Finance leases split into depreciation + interest; operating leases show one lease expense.`},
+{s:3,r:"etr",q:`Pre-tax income $200, tax expense $42. Effective tax rate?`,
+o:[`21%`,`42%`,`25%`,`19%`],c:0,
+e:`42 ÷ 200 = 21%.`},
+{s:3,r:"contra",q:`Which is a contra-equity account?`,
+o:[`Treasury stock`,`Accumulated depreciation`,`Allowance for doubtful accounts`,`Deferred revenue`],c:0,
+e:`Treasury stock (repurchased shares) reduces shareholders' equity.`},
+{s:3,r:"secclass",q:`Unrealized gains on available-for-sale debt securities are recorded in:`,
+o:[`Accumulated other comprehensive income`,`Net income`,`Retained earnings directly`,`Goodwill`],c:0,
+e:`Trading: through net income. AFS: through OCI until sold.`}
+];
+
+// 3-statement drills. Values are changes. ans keys:
+// ni, cfo, cfi, cff, cash, assets, liab, equity
+// steps: worked solution shown after checking.
+window.DRILLS = [
+{id:"d-dep",lvl:1,title:`Depreciation up $10`,tax:30,
+setup:`Depreciation expense increases by $10. Tax rate is 30%.`,
+ans:{ni:-7,cfo:3,cfi:0,cff:0,cash:3,assets:-7,liab:0,equity:-7},
+steps:[`IS: EBIT −10 → taxes −3 → net income −7.`,`CFS: start with −7, add back +10 non-cash depreciation → CFO +3. Net cash +3.`,`BS: cash +3, PP&E −10 → assets −7. Retained earnings −7 → equity −7.`]},
+
+{id:"d-div",lvl:1,title:`Pay a $20 dividend`,tax:30,
+setup:`The company pays $20 of dividends in cash.`,
+ans:{ni:0,cfo:0,cfi:0,cff:-20,cash:-20,assets:-20,liab:0,equity:-20},
+steps:[`IS: nothing. Dividends aren't an expense.`,`CFS: CFF −20. Net cash −20.`,`BS: cash −20 → assets −20. Retained earnings −20.`]},
+
+{id:"d-bldg",lvl:1,title:`Buy a $50 building with cash`,tax:30,
+setup:`The company buys a building for $50 in cash. Look only at the moment of purchase.`,
+ans:{ni:0,cfo:0,cfi:-50,cff:0,cash:-50,assets:0,liab:0,equity:0},
+steps:[`IS: nothing. The purchase is capitalized, not expensed.`,`CFS: capex → CFI −50. Net cash −50.`,`BS: cash −50, PP&E +50 → total assets unchanged.`]},
+
+{id:"d-invap",lvl:1,title:`Buy $20 of inventory on credit`,tax:30,
+setup:`The company buys $20 of inventory from a supplier and hasn't paid yet (accounts payable).`,
+ans:{ni:0,cfo:0,cfi:0,cff:0,cash:0,assets:20,liab:20,equity:0},
+steps:[`IS: nothing. Inventory isn't expensed until sold.`,`CFS: inventory +20 is −20 in CFO; A/P +20 is +20 in CFO → net 0.`,`BS: inventory +20 → assets +20. A/P +20 → liabilities +20.`]},
+
+{id:"d-prepay",lvl:1,title:`Customer prepays $10`,tax:30,
+setup:`A customer pays $10 cash upfront for a service that will be delivered next year.`,
+ans:{ni:0,cfo:10,cfi:0,cff:0,cash:10,assets:10,liab:10,equity:0},
+steps:[`IS: nothing. Revenue isn't earned yet.`,`CFS: deferred revenue +10 → CFO +10. Net cash +10.`,`BS: cash +10. Deferred revenue (liability) +10.`]},
+
+{id:"d-debtpay",lvl:1,title:`Repay $40 of debt`,tax:30,
+setup:`The company uses $40 of cash to repay debt principal.`,
+ans:{ni:0,cfo:0,cfi:0,cff:-40,cash:-40,assets:-40,liab:-40,equity:0},
+steps:[`IS: nothing. Principal isn't an expense.`,`CFS: CFF −40.`,`BS: cash −40, debt −40.`]},
+
+{id:"d-buyback",lvl:1,title:`Repurchase $50 of stock`,tax:30,
+setup:`The company buys back $50 of its own shares with cash. Ignore lost interest income.`,
+ans:{ni:0,cfo:0,cfi:0,cff:-50,cash:-50,assets:-50,liab:0,equity:-50},
+steps:[`IS: nothing.`,`CFS: CFF −50.`,`BS: cash −50. Treasury stock (contra-equity) −50 → equity −50.`]},
+
+{id:"d-wd",lvl:2,title:`$100 inventory write-down`,tax:30,
+setup:`The company writes down $100 of inventory. Tax rate is 30%; the write-down is tax-deductible.`,
+ans:{ni:-70,cfo:30,cfi:0,cff:0,cash:30,assets:-70,liab:0,equity:-70},
+steps:[`IS: COGS +100 → pre-tax −100 → net income −70.`,`CFS: −70, add back +100 non-cash write-down → CFO +30.`,`BS: cash +30, inventory −100 → assets −70. Retained earnings −70.`]},
+
+{id:"d-credit",lvl:2,title:`$10 sale on credit`,tax:30,
+setup:`The company records $10 of revenue for a sale on credit (no cost of goods, to keep it simple). Taxes are paid in cash. Tax rate 30%.`,
+ans:{ni:7,cfo:-3,cfi:0,cff:0,cash:-3,assets:7,liab:0,equity:7},
+steps:[`IS: revenue +10 → taxes +3 → net income +7.`,`CFS: +7, then A/R +10 is −10 → CFO −3. You paid tax on money you haven't collected.`,`BS: cash −3, A/R +10 → assets +7. Retained earnings +7.`]},
+
+{id:"d-deliver",lvl:2,title:`Deliver the prepaid $10 service`,tax:30,
+setup:`The company now delivers the service the customer prepaid $10 for. Taxes are paid in cash. Tax rate 30%.`,
+ans:{ni:7,cfo:-3,cfi:0,cff:0,cash:-3,assets:-3,liab:-10,equity:7},
+steps:[`IS: revenue +10 → net income +7.`,`CFS: +7, deferred revenue −10 → −10 → CFO −3 (the tax payment).`,`BS: cash −3. Deferred revenue −10; retained earnings +7 → L+E −3.`]},
+
+{id:"d-accr",lvl:2,title:`$10 bonus accrued, not yet paid`,tax:30,
+setup:`The company records a $10 employee bonus expense but won't pay it until next year. Taxes paid in cash. Tax rate 30%.`,
+ans:{ni:-7,cfo:3,cfi:0,cff:0,cash:3,assets:3,liab:10,equity:-7},
+steps:[`IS: SG&A +10 → net income −7.`,`CFS: −7, accrued expenses +10 → +10 → CFO +3.`,`BS: cash +3. Accrued expenses +10; retained earnings −7 → L+E +3.`]},
+
+{id:"d-sbc",lvl:2,title:`$10 of stock-based compensation`,tax:30,
+setup:`Employees receive $10 of stock-based compensation. Tax rate 30%; assume it's tax-deductible.`,
+ans:{ni:-7,cfo:3,cfi:0,cff:0,cash:3,assets:3,liab:0,equity:3},
+steps:[`IS: expense +10 → net income −7.`,`CFS: −7, add back +10 non-cash SBC → CFO +3.`,`BS: cash +3. Retained earnings −7, common stock/APIC +10 → equity +3.`]},
+
+{id:"d-pik",lvl:3,title:`$100 of PIK interest`,tax:30,
+setup:`$100 of interest accrues as PIK (added to the loan balance, no cash paid). Tax rate 30%.`,
+ans:{ni:-70,cfo:30,cfi:0,cff:0,cash:30,assets:30,liab:100,equity:-70},
+steps:[`IS: interest +100 → net income −70.`,`CFS: −70, add back +100 non-cash PIK → CFO +30.`,`BS: cash +30. Debt +100, retained earnings −70 → L+E +30.`]},
+
+{id:"d-sell",lvl:3,title:`Sell building: $6 book, $10 price`,tax:25,
+setup:`The company sells a building with a $6 book value for $10 cash. Tax rate 25%.`,
+ans:{ni:3,cfo:-1,cfi:10,cff:0,cash:9,assets:3,liab:0,equity:3},
+steps:[`IS: gain +4 → tax 1 → net income +3.`,`CFS: +3, subtract the −4 non-cash gain → CFO −1. CFI +10 proceeds. Net cash +9.`,`BS: cash +9, PP&E −6 → assets +3. Retained earnings +3.`]},
+
+{id:"d-y0",lvl:3,title:`Raise $100 debt, buy $50 PP&E (Year 0)`,tax:40,
+setup:`The company issues $100 of debt and spends $50 on PP&E. Look at the moment of the transactions.`,
+ans:{ni:0,cfo:0,cfi:-50,cff:100,cash:50,assets:100,liab:100,equity:0},
+steps:[`IS: nothing yet.`,`CFS: CFI −50, CFF +100 → net cash +50.`,`BS: cash +50, PP&E +50 → assets +100. Debt +100.`]},
+
+{id:"d-y1",lvl:3,title:`Same deal, end of Year 1`,tax:40,
+setup:`Continue: debt costs 5% a year (no principal repaid). The $50 of PP&E is depreciated straight-line over 5 years, no salvage. Tax rate 40%. Show the Year 1 changes.`,
+ans:{ni:-9,cfo:1,cfi:0,cff:0,cash:1,assets:-9,liab:0,equity:-9},
+steps:[`IS: depreciation 50 ÷ 5 = 10; interest 5% × 100 = 5 → pre-tax −15 → net income −9.`,`CFS: −9, add back +10 depreciation → CFO +1.`,`BS: cash +1, PP&E −10 → assets −9. Retained earnings −9.`]}
+];
+
+
+</script>
+<script>
+(function(){
+"use strict";
+const CARDS=[...window.CARDS1,...window.CARDS2,...window.CARDS3];
+const BYID={}; CARDS.forEach((c,i)=>{c.ix=i;BYID[c.id]=c;});
+const MCQ=window.MCQ.map((m,i)=>Object.assign({ix:i},m));
+const DRILLS=window.DRILLS;
+const SEC={1:"Statements & Accruals",2:"Statement Analysis",3:"Advanced Accounting"};
+const SECSHORT={1:"Statements",2:"Analysis",3:"Advanced"};
+const PRIO={1:"Core",2:"Common",3:"Bonus"};
+const LVL={1:"Warm-up",2:"Standard",3:"Interview-hard"};
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const toTop=()=>{const s=document.getElementById("scroller");if(s)s.scrollTop=0;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- state & storage ---------- */
+const KEY="ibacct.v1";
+function blank(){return{v:1,savedAt:0,srs:{},mcq:{},drills:{},mocks:[],newDay:{},set:{deck:"all",prio:2,newPerDay:10}};}
+let S=blank();
+try{const raw=localStorage.getItem(KEY);if(raw){S=Object.assign(blank(),JSON.parse(raw));}}catch(e){}
+/* Merge two progress records so nothing is ever lost: per item, keep the more recent / more complete one. */
+function merge(a,b){
+  a=Object.assign(blank(),a||{});b=Object.assign(blank(),b||{});
+  const out=blank();
+  const newer=(x,y)=>((y&&(y.t||0))>(x&&(x.t||0))?y:x);
+  for(const id of new Set([...Object.keys(a.srs),...Object.keys(b.srs)])){
+    const x=a.srs[id],y=b.srs[id];
+    out.srs[id]=!x?y:!y?x:((y.t||0)!==(x.t||0)?newer(x,y):((y.reps||0)>(x.reps||0)?y:x));}
+  for(const id of new Set([...Object.keys(a.mcq),...Object.keys(b.mcq)])){
+    const x=a.mcq[id],y=b.mcq[id];
+    out.mcq[id]=!x?y:!y?x:((y.a||0)>(x.a||0)?y:x);}
+  for(const id of new Set([...Object.keys(a.drills),...Object.keys(b.drills)])){
+    const x=a.drills[id]||{},y=b.drills[id]||{};
+    out.drills[id]={tries:Math.max(x.tries||0,y.tries||0),best:Math.max(x.best||0,y.best||0),perfect:!!(x.perfect||y.perfect)};}
+  const seen=new Set();out.mocks=[...a.mocks,...b.mocks].filter(m=>{const k=(m.ts||m.d)+"|"+m.n+"|"+m.pct;if(seen.has(k))return false;seen.add(k);return true;})
+    .sort((m,n)=>(m.ts||m.d)-(n.ts||n.d)).slice(-200);
+  for(const d of new Set([...Object.keys(a.newDay),...Object.keys(b.newDay)]))out.newDay[d]=Math.max(a.newDay[d]||0,b.newDay[d]||0);
+  out.set=Object.assign({},((b.savedAt||0)>(a.savedAt||0)?b:a).set);
+  out.savedAt=Math.max(a.savedAt||0,b.savedAt||0);
+  return out;
+}
+const STANDALONE=!(window.claude&&window.claude.use);
+const SAVE={mode:STANDALONE?"browser":"local",at:0,err:""};
+let dbRef=null, writing=Promise.resolve(), saveTimer=null, dirty=false;
+const hhmm=ts=>{const d=new Date(ts);return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});};
+function setSync(){
+  const el=$("#sync");if(!el)return;
+  el.className="sync "+(SAVE.mode==="cloud"||SAVE.mode==="browser"?"cloud":SAVE.mode==="error"?"warn":"");
+  el.textContent=SAVE.mode==="browser"?"✓ saved in this browser":SAVE.mode==="cloud"?(dirty?"saving…":"✓ saved to account"+(SAVE.at?" "+hhmm(SAVE.at):"")):SAVE.mode==="error"?"⚠ device only":"saved on device";
+  const box=$("#savebox");if(box&&!box.querySelector("details[open]"))box.outerHTML=saveBoxHTML(),bindSaveBox();
+}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
+function pushRemote(){
+  if(!dbRef)return Promise.resolve();
+  clearTimeout(saveTimer);
+  const body=JSON.parse(JSON.stringify(S));
+  writing=writing.then(()=>dbRef.set(body)).then(()=>{dirty=false;SAVE.mode="cloud";SAVE.at=Date.now();setSync();})
+    .catch(e=>{SAVE.mode="error";SAVE.err=(e&&e.code)||"";setSync();});
+  return writing;
+}
+function save(){
+  S.savedAt=Date.now();
+  writeLocal();
+  if(!dbRef)return;
+  dirty=true;setSync();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(pushRemote,600);
+}
+async function pullRemote(){
+  if(!dbRef)return false;
+  const snap=await dbRef.get();
+  const remote=snap.exists?snap.data():null;
+  const before=JSON.stringify(S);
+  S=merge(S,remote);
+  writeLocal();
+  const changed=JSON.stringify(S)!==before;
+  if(!remote||JSON.stringify(remote)!==JSON.stringify(S)){S.savedAt=Math.max(S.savedAt,Date.now());await pushRemote();}
+  else{SAVE.mode="cloud";SAVE.at=SAVE.at||Date.now();setSync();}
+  return changed;
+}
+(async function connect(){
+  try{
+    if(STANDALONE){SAVE.mode="browser";setSync();return;}
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!db||!user){SAVE.mode="error";setSync();return;}
+    const id=await user.id(); if(!id){SAVE.mode="error";setSync();return;}
+    dbRef=db.collection("data/users/"+id).doc("progress");
+    let changed;
+    try{changed=await pullRemote();}catch(e){await new Promise(r=>setTimeout(r,1500+Math.random()*1000));changed=await pullRemote();}
+    if(changed)route();
+  }catch(e){dbRef=null;SAVE.mode="error";setSync();}
+})();
+/* flush when the app is hidden; re-sync when it comes back (picks up progress from your other devices) */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){writeLocal();if(dbRef&&dirty)pushRemote();}
+  else if(dbRef){pullRemote().then(ch=>{if(ch)route();}).catch(()=>{});}
+});
+window.addEventListener("pagehide",()=>{writeLocal();if(dbRef&&dirty)pushRemote();});
+let downloads=null;
+(async()=>{try{if(window.claude&&window.claude.use){downloads=await window.claude.use("downloads");const b=$("#dl");if(b&&downloads)b.hidden=false;}}catch(e){}})();
+function backupText(){return JSON.stringify(Object.assign({app:"ib-accounting-trainer"},S));}
+function saveBoxHTML(){
+  const cloud=SAVE.mode==="cloud"||SAVE.mode==="browser";
+  const started=Object.keys(S.srs).length;
+  return `<div class="sheet savebox ${cloud?"":"warn"}" id="savebox">
+   <div class="row between"><h2 style="font-size:20px">Your saved progress</h2><span class="pill" style="color:var(--${cloud?"green":"amber"})">${SAVE.mode==="cloud"?"synced":SAVE.mode==="browser"?"this browser":"this device"}</span></div>
+   <p class="small" style="margin:0">${SAVE.mode==="browser"?`Every answer is saved in this browser automatically. It stays here until you clear your browser data. To move to another device or browser, download a backup here and restore it there. Make a backup once a week to be safe.`:cloud?`Every answer is saved to your Claude account automatically${SAVE.at?` (last save ${hhmm(SAVE.at)})`:""}. Open this page from any device where you're signed in and you'll continue where you left off.`
+     :`Right now progress is only saved in this browser. Open the page on claude.ai or in the Claude app while signed in so it saves to your account, and keep a backup below.`}</p>
+   <p class="tiny muted" style="margin:0">Saved: ${started} cards studied, ${Object.keys(S.mcq).length} quiz questions, ${Object.keys(S.drills).length} drills, ${S.mocks.length} mock sessions.</p>
+   <div class="row"><button class="btn plain" id="dl" ${downloads||STANDALONE?"":"hidden"}>Download backup file</button><button class="btn plain" id="copy">Copy backup code</button></div>
+   <details><summary class="small" style="cursor:pointer">Restore from a backup</summary>
+     <div style="display:grid;gap:8px;margin-top:8px">
+      <label class="small" for="bfile">Choose a backup file (.json)</label><input type="file" id="bfile" accept=".json,application/json">
+      <label class="small" for="bcode">…or paste a backup code</label><textarea id="bcode" placeholder='{"app":"ib-accounting-trainer", …}'></textarea>
+      <button class="btn" id="restore">Restore</button>
+      <p class="tiny muted" style="margin:0">Restoring adds the backup to what's here. It never deletes progress.</p>
+     </div></details>
+   <div class="toast" id="toast" aria-live="polite"></div></div>`;
+}
+function toast(msg,ok){const t=$("#toast");if(t){t.textContent=msg;t.style.color=ok?"var(--green)":"var(--red)";}}
+function bindSaveBox(){
+  const dl=$("#dl");if(dl)dl.onclick=async()=>{const fname="ib-accounting-progress-"+new Date().toISOString().slice(0,10)+".json";
+    if(!downloads){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast("Backup file downloaded.",true);}catch(e){toast("Download didn't work here. Use Copy backup code instead.",false);}return;}
+    try{await downloads.save({filename:"ib-accounting-progress-"+new Date().toISOString().slice(0,10)+".json",data:backupText()});toast("Backup file saved.",true);}
+    catch(e){toast(e&&e.code==="declined"?"Download cancelled.":"Download isn't available here. Use Copy backup code instead.",false);}};
+  const cp=$("#copy");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(backupText());toast("Backup code copied. Paste it into your notes or an email to yourself.",true);}
+    catch(e){const ta=$("#bcode");if(ta){ta.closest("details").open=true;ta.value=backupText();ta.select();}toast("Couldn't copy automatically. The code is selected in the box below: copy it from there.",false);}};
+  const rs=$("#restore");if(rs)rs.onclick=async()=>{
+    let txt=($("#bcode").value||"").trim();const f=$("#bfile").files[0];
+    if(f){try{txt=await f.text();}catch(e){toast("Couldn't read that file.",false);return;}}
+    if(!txt){toast("Choose a file or paste a code first.",false);return;}
+    let data;try{data=JSON.parse(txt);}catch(e){toast("That isn't a valid backup code. Copy the whole thing, including the { and }.",false);return;}
+    if(!data||data.app!=="ib-accounting-trainer"||typeof data.srs!=="object"){toast("That doesn't look like a backup from this app.",false);return;}
+    delete data.app;S=merge(S,data);save();if(dbRef)pushRemote();route();toast("Backup restored.",true);};
+}
+
+/* ---------- SRS ---------- */
+const IVL=s=>s?s.iv:0;
+function nextIv(st,r){
+  const s=st||{iv:0,ef:2.5,reps:0};
+  if(r==="again")return 0;
+  if(r==="hard")return s.iv===0?1:Math.max(s.iv+1,Math.round(s.iv*1.2));
+  if(r==="good")return s.iv===0?2:(s.iv<3?3:Math.round(s.iv*s.ef));
+  return s.iv===0?4:Math.round(Math.max(s.iv,2)*s.ef*1.3);
+}
+function rateCard(id,r){
+  const s=S.srs[id]||{iv:0,ef:2.5,reps:0,lapses:0,first:today()};
+  const wasNew=!S.srs[id];
+  s.iv=nextIv(s,r);
+  if(r==="again"){s.ef=Math.max(1.3,s.ef-0.2);s.lapses=(s.lapses||0)+1;}
+  if(r==="hard")s.ef=Math.max(1.3,s.ef-0.15);
+  if(r==="easy")s.ef=s.ef+0.15;
+  s.reps=(s.reps||0)+1; s.due=today()+s.iv; s.last=r; s.t=Date.now();
+  S.srs[id]=s;
+  if(wasNew){const t=today();S.newDay[t]=(S.newDay[t]||0)+1;}
+  save();
+}
+const ivLabel=d=>d===0?"<10m":d===1?"1d":d<30?d+"d":Math.round(d/30)+"mo";
+function filtered(deck,prio){return CARDS.filter(c=>(deck==="all"||c.s==deck)&&c.p<=prio);}
+function dueCards(list){const t=today();return list.filter(c=>S.srs[c.id]&&S.srs[c.id].due<=t).sort((a,b)=>S.srs[a.id].due-S.srs[b.id].due);}
+function newLeft(){return Math.max(0,S.set.newPerDay-(S.newDay[today()]||0));}
+function newCards(list){return list.filter(c=>!S.srs[c.id]).sort((a,b)=>a.p-b.p||a.ix-b.ix);}
+
+/* ---------- nav ---------- */
+const ICONS={
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="15" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/></svg>',
+quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>',
+drills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/></svg>',
+mock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
+const TABS=[["home","Home"],["cards","Flashcards"],["quiz","Quiz"],["drills","Drills"],["mock","Mock"]];
+function drawTabs(cur){
+  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" data-go="${k}" ${k===cur?'aria-current="page"':''}>${ICONS[k]}<span>${l}</span></button>`).join("");
+}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go);}});
+function go(v){if(location.hash==="#"+v)route();else location.hash=v;toTop();}
+let timerId=null;
+function route(){
+  clearInterval(timerId);timerId=null;
+  const v=(location.hash||"#home").slice(1);
+  const view=["home","cards","quiz","drills","mock"].includes(v)?v:"home";
+  drawTabs(view);
+  ({home:Home,cards:Cards,quiz:Quiz,drills:Drills,mock:Mock})[view]();
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- Home ---------- */
+function Home(){
+  const t=today(); const all=filtered("all",3);
+  const seen=all.filter(c=>S.srs[c.id]).length;
+  const due=dueCards(filtered(S.set.deck,S.set.prio)).length;
+  const mq=Object.values(S.mcq); const att=mq.reduce((a,m)=>a+m.a,0), cor=mq.reduce((a,m)=>a+m.c,0);
+  const dd=DRILLS.filter(d=>S.drills[d.id]&&S.drills[d.id].perfect).length;
+  const nl=Math.min(newLeft(),newCards(filtered(S.set.deck,S.set.prio)).length);
+  const secRows=[1,2,3].map(s=>{
+    const cs=CARDS.filter(c=>c.s===s), n=cs.length;
+    const m=cs.filter(c=>IVL(S.srs[c.id])>=7).length, sn=cs.filter(c=>S.srs[c.id]&&IVL(S.srs[c.id])<7).length;
+    return `<div class="secrow"><div class="row between small"><span><b>${SEC[s]}</b></span><span class="num muted">${m}/${n} solid</span></div>
+      <div class="bar" role="img" aria-label="${m} solid, ${sn} learning, of ${n}"><i class="m" style="width:${m/n*100}%"></i><i class="s" style="width:${sn/n*100}%"></i></div></div>`;}).join("");
+  const core=CARDS.filter(c=>c.p===1), coreSolid=core.filter(c=>IVL(S.srs[c.id])>=7).length;
+  app.innerHTML=`<section class="view fade">
+  <div class="hero"><div class="eyebrow">Today's ledger</div>
+    <h1>${due+nl>0?`${due+nl} card${due+nl===1?"":"s"} waiting`:"You're caught up"}</h1>
+    <p>${due} due for review · ${nl} new. Start with flashcards, then do one drill.</p></div>
+  <div class="row"><button class="btn" data-go="cards">Study flashcards</button><button class="btn ghost" data-go="drills">Do a drill</button></div>
+  <div class="tiles">
+    <div class="tile"><div class="v">${seen}<span class="muted" style="font-size:14px">/${all.length}</span></div><div class="k">cards started</div></div>
+    <div class="tile"><div class="v">${coreSolid}<span class="muted" style="font-size:14px">/${core.length}</span></div><div class="k">core answers solid</div></div>
+    <div class="tile"><div class="v">${att?Math.round(cor/att*100)+"%":"–"}</div><div class="k">quiz accuracy${att?` (${att})`:""}</div></div>
+    <div class="tile"><div class="v">${dd}<span class="muted" style="font-size:14px">/${DRILLS.length}</span></div><div class="k">drills perfect</div></div>
+  </div>
+  ${saveBoxHTML()}
+  <div class="sheet" style="display:grid;gap:12px"><div class="row between"><h2 style="font-size:20px">Progress by section</h2><span class="tiny muted">green = reviewed at 7+ day interval</span></div>${secRows}</div>
+  <div class="sheet plan"><h2 style="font-size:20px;margin-bottom:12px">Your 3-week plan</h2>
+  <ol>
+   <li><span class="wk">WK 1</span><div><b>Statements & accruals, core first.</b> Flashcards on <i>Core</i> only, 10 new a day. Do every Warm-up drill. Learn "walk me through the 3 statements" and "how are they linked" until you can say them in under a minute.</div></li>
+   <li><span class="wk">WK 2</span><div><b>Add Common cards and Analysis.</b> Switch the filter to Core + Common. Do the Standard drills. One 10-question quiz a day; redo your misses.</div></li>
+   <li><span class="wk">WK 3</span><div><b>Advanced + speaking.</b> Interview-hard drills (PIK, building sale, debt + PP&E). A 5-question mock interview every day, out loud, with the timer.</div></li>
+   <li><span class="wk">DAILY</span><div>Clear your due reviews first. They take 10 minutes and are what make it stick.</div></li>
+  </ol></div>
+  <div class="sheet"><h2 style="font-size:20px;margin-bottom:10px">How to answer technicals</h2>
+  <ul class="tips">
+   <li>Lead with the answer, then 2–3 supporting points. Aim for 30–60 seconds.</li>
+   <li>For "walk me through" questions, go in order: <b>income statement → cash flow → balance sheet</b>, and finish by saying it balances.</li>
+   <li>State your assumptions out loud ("assuming a 30% tax rate…").</li>
+   <li>If you don't know, reason from first principles: what changes, what's cash, what's non-cash.</li>
+  </ul></div>
+  <div class="sheet small"><div class="label" style="margin-bottom:6px">Daily new-card limit</div>
+   <div class="chips" id="npd">${[5,10,15,20].map(n=>`<button class="chip" aria-pressed="${S.set.newPerDay===n}" data-n="${n}">${n} / day</button>`).join("")}</div>
+   <p class="tiny muted" style="margin:10px 0 0">Built from your Red Book accounting chapter. Amber “Note” boxes flag where I corrected or updated the PDF.</p></div>
+  </section>`;
+  bindSaveBox();
+  $("#npd").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;S.set.newPerDay=+b.dataset.n;save();Home();};
+}
+
+/* ---------- Flashcards ---------- */
+let FC={mode:"study",queue:null,i:0,shown:false,key:"",cram:false,q:""};
+function filterBar(){
+  return `<div class="chips" id="deck">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-deck="${k}" aria-pressed="${S.set.deck==k}">${l}</button>`).join("")}</div>
+  <div class="chips" id="prio">${[[1,"Core only"],[2,"Core + Common"],[3,"Everything"]].map(([k,l])=>`<button class="chip" data-prio="${k}" aria-pressed="${S.set.prio==k}">${l}</button>`).join("")}</div>`;
+}
+function bindFilters(cb){
+  $("#deck").onclick=e=>{const b=e.target.closest("[data-deck]");if(!b)return;S.set.deck=b.dataset.deck==="all"?"all":+b.dataset.deck;save();cb();};
+  $("#prio").onclick=e=>{const b=e.target.closest("[data-prio]");if(!b)return;S.set.prio=+b.dataset.prio;save();cb();};
+}
+function buildQueue(){
+  const list=filtered(S.set.deck,S.set.prio);
+  FC.queue=dueCards(list).concat(newCards(list).slice(0,newLeft())).map(c=>c.id);
+  FC.i=0;FC.shown=false;FC.cram=false;FC.key=S.set.deck+"|"+S.set.prio;
+}
+function Cards(){
+  if(FC.mode==="browse")return Browse();
+  if(!FC.queue||FC.key!==S.set.deck+"|"+S.set.prio)buildQueue();
+  const id=FC.queue[FC.i]; const c=id&&BYID[id];
+  let body;
+  if(!c){
+    const list=filtered(S.set.deck,S.set.prio);
+    body=`<div class="sheet" style="display:grid;gap:10px"><h2>${FC.cram?"Practice round done":"All caught up"}</h2>
+      <p class="muted" style="margin:0">${FC.cram?"Nice work.":"No reviews are due and you've hit today's new-card limit for this filter."} Come back tomorrow, or keep going with a practice round of 10 random cards.</p>
+      <div class="row"><button class="btn" id="cram">Practice 10 random</button><button class="btn ghost" id="more">+5 new cards</button></div></div>`;
+    app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Flashcards</h1>${modeToggle()}</div>${filterBar()}${body}</section>`;
+    bindFilters(Cards);bindMode();
+    $("#cram").onclick=()=>{FC.queue=shuffle(list).slice(0,10).map(c=>c.id);FC.i=0;FC.shown=false;FC.cram=true;Cards();};
+    $("#more").onclick=()=>{const nn=newCards(list).slice(0,5).map(c=>c.id);if(!nn.length){$("#more").textContent="No new cards left";$("#more").disabled=true;return;}FC.queue=nn;FC.i=0;FC.shown=false;FC.cram=true;Cards();};
+    return;
+  }
+  const st=S.srs[c.id];
+  const rates=[["again","Again"],["hard","Hard"],["good","Good"],["easy","Easy"]];
+  body=`<article class="card fade" aria-live="polite">
+    <div class="row between"><span class="eyebrow">${SECSHORT[c.s]} · ${esc(c.t)}</span><span class="pill p${c.p}">${PRIO[c.p]}${st?"":" · new"}</span></div>
+    <div class="q">${c.q}</div>
+    ${FC.shown?answerHTML(c):`<button class="btn wide" id="show" style="margin-top:auto">Show answer</button>`}
+  </article>
+  ${FC.shown?`<div><div class="label" style="margin-bottom:6px">How well did you know it?</div><div class="rate" id="rate">${rates.map(([k,l])=>`<button class="${k}" data-r="${k}"><b>${l}</b><span>${ivLabel(nextIv(st,k))}</span></button>`).join("")}</div></div>`:
+  `<p class="tiny muted" style="margin:0">Say your answer out loud before you flip. That's the skill the interview tests.</p>`}`;
+  app.innerHTML=`<section class="view"><div class="row between"><h1 style="font-size:26px">Flashcards</h1>${modeToggle()}</div>${filterBar()}
+   <div class="progress-line">Card ${FC.i+1} of ${FC.queue.length}${FC.cram?" · practice":""}</div>${body}</section>`;
+  bindFilters(Cards);bindMode();
+  if(!FC.shown)$("#show").onclick=()=>{FC.shown=true;Cards();};
+  else $("#rate").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=b.dataset.r;rateCard(c.id,r);
+    if(r==="again"){FC.queue.splice(Math.min(FC.i+4,FC.queue.length),0,c.id);}
+    FC.i++;FC.shown=false;Cards();toTop();};
+}
+function answerHTML(c){
+  return `<div class="ans"><hr class="dbl"><div class="model">${c.a}</div>
+   <div><div class="label">Points to hit</div><ul class="keys">${c.k.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+   ${c.w?`<div class="why"><b>Why / tip:</b> ${c.w}</div>`:""}${c.n?`<div class="note"><b>Note:</b> ${c.n}</div>`:""}</div>`;
+}
+function modeToggle(){return `<div class="chips" id="mode"><button class="chip" data-m="study" aria-pressed="${FC.mode==="study"}">Study</button><button class="chip" data-m="browse" aria-pressed="${FC.mode==="browse"}">Browse all</button></div>`;}
+function bindMode(){$("#mode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;FC.mode=b.dataset.m;Cards();};}
+function Browse(){
+  const q=FC.q.trim().toLowerCase();
+  const list=filtered(S.set.deck,S.set.prio).filter(c=>!q||(c.q+" "+c.a+" "+c.t).toLowerCase().includes(q));
+  const groups=[1,2,3].map(s=>{const g=list.filter(c=>c.s===s);if(!g.length)return"";
+    return `<h2 class="grp-h">${SEC[s]} <span class="num muted" style="font-size:14px">${g.length}</span></h2>`+g.map(c=>{const st=S.srs[c.id];
+      return `<details class="q-item"><summary><span class="qt">${c.q}</span><span class="pill p${c.p}">${PRIO[c.p]}</span></summary><div class="body">${answerHTML(c)}
+      <div class="tiny muted">${st?`Next review in ${Math.max(0,st.due-today())}d · interval ${st.iv}d`:"Not studied yet"}</div></div></details>`;}).join("");}).join("");
+  app.innerHTML=`<section class="view"><div class="row between"><h1 style="font-size:26px">Flashcards</h1>${modeToggle()}</div>${filterBar()}
+   <input class="search" id="q" type="search" placeholder="Search questions and answers" value="${esc(FC.q)}" aria-label="Search">
+   <div style="display:grid;gap:8px" id="list">${groups||'<p class="muted">No matches.</p>'}</div></section>`;
+  bindFilters(Cards);bindMode();
+  const inp=$("#q");inp.oninput=()=>{FC.q=inp.value;const pos=inp.selectionStart;Browse();const n=$("#q");n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
+}
+
+/* ---------- Quiz ---------- */
+let QZ=null;
+function Quiz(){
+  if(!QZ||QZ.phase==="setup")return QuizSetup();
+  if(QZ.phase==="done")return QuizDone();
+  const it=QZ.items[QZ.i]; const m=MCQ[it.ix];
+  const picked=it.pick;
+  const opts=it.order.map((oi,k)=>{let cls="";if(picked!=null){if(oi===m.c)cls="right";else if(oi===picked)cls="wrong";}
+    return `<button class="opt ${cls}" data-o="${oi}" ${picked!=null?"disabled":""}><span class="lt">${"ABCD"[k]}</span><span>${m.o[oi]}</span></button>`;}).join("");
+  const c=BYID[m.r];
+  app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Quiz</h1><span class="num muted">${QZ.i+1}/${QZ.items.length} · ${QZ.score} right</span></div>
+   <div class="bar"><i class="m" style="width:${(QZ.i)/QZ.items.length*100}%"></i></div>
+   <div class="sheet" style="display:grid;gap:14px"><div class="eyebrow">${SECSHORT[m.s]}</div><h2 style="font-size:21px">${m.q}</h2><div class="opts" id="opts">${opts}</div></div>
+   ${picked!=null?`<div class="sheet" style="display:grid;gap:10px"><div class="verdict ${picked===m.c?"ok":"no"}">${picked===m.c?"Correct.":"Not quite."}</div><div>${m.e}</div>
+     ${c?`<details class="q-item"><summary><span class="qt small">Related card: ${c.q}</span></summary><div class="body">${answerHTML(c)}</div></details>`:""}
+     <button class="btn wide" id="next">${QZ.i+1<QZ.items.length?"Next question":"See results"}</button></div>`:""}
+  </section>`;
+  if(picked==null)$("#opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;it.pick=+b.dataset.o;
+    const ok=it.pick===m.c;if(ok)QZ.score++;const r=S.mcq[m.ix]||{a:0,c:0,miss:false};r.a++;if(ok){r.c++;r.miss=false;}else r.miss=true;S.mcq[m.ix]=r;save();Quiz();};
+  else $("#next").onclick=()=>{QZ.i++;if(QZ.i>=QZ.items.length)QZ.phase="done";Quiz();toTop();};
+}
+function QuizSetup(){
+  QZ=QZ||{deck:"all",n:10,misses:false,phase:"setup"};
+  const pool=MCQ.filter(m=>(QZ.deck==="all"||m.s==QZ.deck)&&(!QZ.misses||(S.mcq[m.ix]&&S.mcq[m.ix].miss)));
+  const missCount=MCQ.filter(m=>S.mcq[m.ix]&&S.mcq[m.ix].miss).length;
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz</h1>
+   <p class="muted" style="margin:0">Multiple choice with an explanation after every answer. ${MCQ.length} questions in the bank.</p>
+   <div class="sheet" style="display:grid;gap:14px">
+    <div><div class="label">Section</div><div class="chips" id="qd">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${QZ.deck==k}">${l}</button>`).join("")}</div></div>
+    <div><div class="label">Length</div><div class="chips" id="qn">${[5,10,20].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${QZ.n===n}">${n}</button>`).join("")}</div></div>
+    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses}">Any</button><button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Only my misses (${missCount})</button></div></div>
+    <button class="btn wide" id="go" ${pool.length?"":"disabled"}>Start ${Math.min(QZ.n,pool.length)} questions</button>
+   </div></section>`;
+  $("#qd").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.deck=b.dataset.v==="all"?"all":+b.dataset.v;QuizSetup();};
+  $("#qn").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.n=+b.dataset.v;QuizSetup();};
+  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QuizSetup();};
+  $("#go").onclick=()=>{QZ.items=shuffle(pool).slice(0,QZ.n).map(m=>({ix:m.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
+}
+function QuizDone(){
+  const misses=QZ.items.filter(it=>it.pick!==MCQ[it.ix].c);
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz results</h1>
+   <div class="sheet" style="display:grid;gap:6px"><div class="score">${QZ.score}/${QZ.items.length}</div><div class="muted">${QZ.score===QZ.items.length?"Clean sheet.":misses.length+" to review below. They're saved to “Only my misses”."}</div></div>
+   ${misses.map(it=>{const m=MCQ[it.ix];return `<div class="sheet" style="display:grid;gap:6px"><div><b>${m.q}</b></div><div class="small"><span class="verdict no">You:</span> ${m.o[it.pick]}</div><div class="small"><span class="verdict ok">Answer:</span> ${m.o[m.c]}</div><div class="small muted">${m.e}</div></div>`;}).join("")}
+   <div class="row"><button class="btn" id="again">New quiz</button>${misses.length?`<button class="btn ghost" id="redo">Retry misses</button>`:""}</div></section>`;
+  $("#again").onclick=()=>{QZ.phase="setup";QZ.misses=false;Quiz();};
+  if(misses.length)$("#redo").onclick=()=>{QZ.items=shuffle(misses).map(it=>({ix:it.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
+}
+
+/* ---------- Drills ---------- */
+const FIELDS=[["is","Income statement",[["ni","Net income",true]]],
+ ["cfs","Cash flow statement",[["cfo","Cash from operations"],["cfi","Cash from investing"],["cff","Cash from financing"],["cash","Net change in cash",true]]],
+ ["bs","Balance sheet",[["assets","Total assets",true],["liab","Total liabilities"],["equity","Shareholders' equity",true]]]];
+let DR={id:null,vals:{},sign:{},checked:false,reveal:false,hint:0};
+const fmt=n=>n===0?"0":n<0?`(${Math.abs(n)})`:`+${n}`;
+function parseVal(k){const raw=(DR.vals[k]||"").trim();if(!raw)return 0;const neg=/[-(−]/.test(raw);const n=parseFloat(raw.replace(/[^0-9.]/g,""));if(isNaN(n))return NaN;return (neg||DR.sign[k]<0)?-n:n;}
+function Drills(){
+  if(DR.id)return Drill();
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">3-statement drills</h1>
+   <p class="muted" style="margin:0">Enter how each line <i>changes</i>. Leave a box blank for no change. Use the ± button for decreases.</p>
+   ${[1,2,3].map(l=>`<div style="display:grid;gap:8px"><div class="eyebrow">${LVL[l]}</div><div class="drill-list">${DRILLS.filter(d=>d.lvl===l).map(d=>{const r=S.drills[d.id];
+     return `<button class="drill-btn" data-d="${d.id}"><span>${d.title}</span><span class="pill ${r&&r.perfect?"p3":r?"p2":"p3"}" style="${r&&r.perfect?"color:var(--green)":""}">${r&&r.perfect?"✓ perfect":r?"tried":"new"}</span></button>`;}).join("")}</div></div>`).join("")}
+  </section>`;
+  app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{DR={id:b.dataset.d,vals:{},sign:{},checked:false,reveal:false,hint:0};Drill();toTop();});
+}
+function Drill(){
+  const d=DRILLS.find(x=>x.id===DR.id);
+  const res={};let right=0,total=0;
+  FIELDS.forEach(([,,fs])=>fs.forEach(([k])=>{total++;const v=parseVal(k);res[k]=v;if(v===d.ans[k])right++;}));
+  const A=res.assets,L=res.liab,E=res.equity,sum=res.cfo+res.cfi+res.cff;
+  const stmts=FIELDS.map(([sid,title,fs])=>`<div class="stmt"><h3>${title}</h3>${fs.map(([k,l,tot])=>{
+    const st=DR.checked?(res[k]===d.ans[k]?"ok":"bad"):"";
+    return `<div class="fld ${tot?"total":""} ${st}"><label for="f-${k}">${l}</label>
+      <button class="sgn ${DR.sign[k]<0?"neg":""}" data-s="${k}" aria-label="Toggle sign for ${l}">${DR.sign[k]<0?"−":"+"}</button>
+      <input id="f-${k}" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(DR.vals[k]||"")}">
+      ${DR.checked&&res[k]!==d.ans[k]?`<div class="fix">answer: ${fmt(d.ans[k])}</div>`:""}</div>`;}).join("")}</div>`).join("");
+  app.innerHTML=`<section class="view fade">
+   <button class="btn plain" id="back" style="align-self:flex-start;min-height:38px;padding:6px 12px">← All drills</button>
+   <div class="sheet" style="display:grid;gap:8px"><div class="row between"><span class="eyebrow">${LVL[d.lvl]}</span><span class="pill p2">tax ${d.tax}%</span></div>
+    <h2 style="font-size:22px">${d.title}</h2><p style="margin:0">${d.setup}</p>
+    <p class="tiny muted" style="margin:0">Work it in order: income statement → cash flow → balance sheet.</p></div>
+   ${stmts}
+   <div class="sheet checks" id="checks" aria-live="polite">${checksHTML(sum,res.cash,A,L,E)}</div>
+   ${DR.checked?`<div class="sheet"><div class="score" style="font-size:32px">${right}/${total}</div><div class="muted">${right===total?"Perfect. That's an interview-ready answer.":"Red boxes show the right figure. Read the walkthrough, then try again."}</div></div>`:""}
+   ${DR.hint&&!DR.reveal?`<div class="why"><b>Hint:</b> ${d.steps[0]}</div>`:""}
+   ${DR.reveal||DR.checked?`<div class="sheet"><div class="label" style="margin-bottom:6px">Walkthrough</div><ol class="steps">${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`:""}
+   <div class="row"><button class="btn" id="check">Check my answer</button>${DR.checked?`<button class="btn ghost" id="retry">Try again</button>`:`<button class="btn ghost" id="hint">Hint</button>`}<button class="btn plain" id="reveal">Show solution</button></div>
+   ${nextDrillBtn(d)}
+  </section>`;
+  $("#back").onclick=()=>{DR.id=null;Drills();};
+  app.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=()=>{DR.vals[inp.dataset.k]=inp.value;if(DR.checked){DR.checked=false;}updateChecks();});
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const k=b.dataset.s;DR.sign[k]=DR.sign[k]<0?1:-1;b.textContent=DR.sign[k]<0?"−":"+";b.classList.toggle("neg",DR.sign[k]<0);updateChecks();});
+  $("#check").onclick=()=>{DR.checked=true;let ok=0,n=0;FIELDS.forEach(([,,fs])=>fs.forEach(([k])=>{n++;if(parseVal(k)===d.ans[k])ok++;}));
+    const r=S.drills[d.id]||{tries:0,perfect:false};r.tries++;r.best=Math.max(r.best||0,ok);if(ok===n)r.perfect=true;S.drills[d.id]=r;save();Drill();};
+  if($("#hint"))$("#hint").onclick=()=>{DR.hint=1;Drill();};
+  if($("#retry"))$("#retry").onclick=()=>{DR={id:d.id,vals:{},sign:{},checked:false,reveal:false,hint:0};Drill();toTop();};
+  $("#reveal").onclick=()=>{DR.reveal=true;Drill();};
+  const nx=$("#nextd");if(nx)nx.onclick=()=>{DR={id:nx.dataset.n,vals:{},sign:{},checked:false,reveal:false,hint:0};Drill();toTop();};
+}
+function nextDrillBtn(d){const i=DRILLS.indexOf(d);const n=DRILLS[i+1];return n?`<button class="btn plain wide" id="nextd" data-n="${n.id}">Next drill: ${n.title} →</button>`:"";}
+function checksHTML(sum,cash,A,L,E){
+  const bad=[sum,cash,A,L,E].some(isNaN);
+  if(bad)return `<span class="no">Numbers only, e.g. 7 or 0.5</span>`;
+  const c1=sum===cash, c2=A===L+E;
+  return `<span class="${c1?"ok":"no"}">${c1?"✓":"•"} CFO + CFI + CFF = ${fmt(sum)} ${c1?"matches":"vs"} net change in cash ${fmt(cash)}</span>
+   <span class="${c2?"ok":"no"}">${c2?"✓":"•"} Assets ${fmt(A)} ${c2?"=":"≠"} Liabilities + Equity ${fmt(L+E)}</span>
+   <span class="muted">These self-checks don't prove you're right, but a real answer always passes both.</span>`;
+}
+function updateChecks(){const v=k=>parseVal(k);const el=$("#checks");if(el)el.innerHTML=checksHTML(v("cfo")+v("cfi")+v("cff"),v("cash"),v("assets"),v("liab"),v("equity"));
+  app.querySelectorAll(".fld").forEach(f=>{f.classList.remove("ok","bad");const fx=f.querySelector(".fix");if(fx)fx.remove();});}
+
+/* ---------- Mock interview ---------- */
+let MK=null;
+function Mock(){
+  if(!MK||MK.phase==="setup")return MockSetup();
+  if(MK.phase==="done")return MockDone();
+  const it=MK.items[MK.i], c=BYID[it.id];
+  const R=28,C=2*Math.PI*R;
+  app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Mock interview</h1><span class="num muted">Q${MK.i+1} of ${MK.items.length}</span></div>
+   <div class="card"><div class="row between"><span class="eyebrow">${SECSHORT[c.s]} · ${esc(c.t)}</span><span class="pill p${c.p}">${PRIO[c.p]}</span></div>
+    <div class="q">${c.q}</div>
+    ${it.revealed?"":`<div class="timer" style="margin-top:auto"><svg class="ring" viewBox="0 0 64 64" id="ring"><circle class="bg" cx="32" cy="32" r="${R}"/><circle class="fg" cx="32" cy="32" r="${R}" transform="rotate(-90 32 32)" stroke-dasharray="${C}" stroke-dashoffset="0" id="arc"/></svg>
+     <div><div class="tleft" id="tleft">${MK.secs}s</div><div class="tiny muted" id="tmsg">${it.started?"Answer out loud now":"Take a breath, then start"}</div></div></div>`}
+   </div>
+   ${it.revealed?`<div class="sheet" style="display:grid;gap:12px"><div class="label">Model answer</div><div>${c.a}</div>
+     <div class="label">Tick the points you actually said</div><div class="checklist" id="cl">${c.k.map((k,j)=>`<label><input type="checkbox" data-j="${j}" ${it.hit[j]?"checked":""}><span>${k}</span></label>`).join("")}</div>
+     ${c.w?`<div class="why"><b>Tip:</b> ${c.w}</div>`:""}
+     <button class="btn wide" id="nextq">${MK.i+1<MK.items.length?"Next question":"Finish"}</button></div>`
+   :`<div class="row">${it.started?"":`<button class="btn" id="start">Start ${MK.secs}s timer</button>`}<button class="btn ${it.started?"":"ghost"}" id="rev">${it.started?"I'm done, show answer":"Skip timer, show answer"}</button></div>`}
+  </section>`;
+  if(!it.revealed){
+    const st=$("#start");if(st)st.onclick=()=>{it.started=Date.now();Mock();};
+    $("#rev").onclick=()=>{it.revealed=true;it.took=it.started?Math.round((Date.now()-it.started)/1000):null;Mock();};
+    if(it.started){const tick=()=>{const left=MK.secs-Math.floor((Date.now()-it.started)/1000);const el=$("#tleft");if(!el)return;
+        el.textContent=left>=0?left+"s":"+"+(-left)+"s";const arc=$("#arc");arc.style.strokeDashoffset=String(C*Math.min(1,Math.max(0,1-left/MK.secs)));
+        if(left<0){$("#ring").classList.add("late");$("#tmsg").textContent="Over time. Wrap up in one sentence.";}};
+      tick();timerId=setInterval(tick,1000);}
+  } else {
+    $("#cl").onchange=e=>{const j=+e.target.dataset.j;it.hit[j]=e.target.checked;};
+    $("#nextq").onclick=()=>{MK.i++;if(MK.i>=MK.items.length){MK.phase="done";
+      const pct=Math.round(MK.items.reduce((a,x)=>a+x.hit.filter(Boolean).length/BYID[x.id].k.length,0)/MK.items.length*100);
+      S.mocks.push({d:today(),ts:Date.now(),n:MK.items.length,pct});save();}
+      Mock();toTop();};
+  }
+}
+function MockSetup(){
+  MK=MK||{deck:"all",n:5,secs:60,prio:1,phase:"setup"};
+  const pool=filtered(MK.deck,MK.prio);
+  const last=S.mocks.slice(-5).reverse();
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Mock interview</h1>
+   <p class="muted" style="margin:0">Random questions, a timer, and you answer out loud like the real thing. Then compare with the model answer and tick what you covered.</p>
+   <div class="sheet" style="display:grid;gap:14px">
+    <div><div class="label">Section</div><div class="chips" id="md">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${MK.deck==k}">${l}</button>`).join("")}</div></div>
+    <div><div class="label">Question pool</div><div class="chips" id="mp">${[[1,"Core only"],[2,"Core + Common"],[3,"Everything"]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${MK.prio==k}">${l}</button>`).join("")}</div></div>
+    <div><div class="label">Questions</div><div class="chips" id="mn">${[3,5,8].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${MK.n===n}">${n}</button>`).join("")}</div></div>
+    <div><div class="label">Time per answer</div><div class="chips" id="ms">${[45,60,90].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${MK.secs===n}">${n}s</button>`).join("")}</div></div>
+    <button class="btn wide" id="go">Start interview</button>
+   </div>
+   ${last.length?`<div class="sheet"><div class="label" style="margin-bottom:6px">Recent sessions</div>${last.map(m=>`<div class="row between num small"><span>${m.d===today()?"Today":(today()-m.d)+"d ago"} · ${m.n} Qs</span><span>${m.pct}% of points</span></div>`).join("")}</div>`:""}
+  </section>`;
+  const pick=(id,key,num)=>$(id).onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;MK[key]=num?+b.dataset.v:(b.dataset.v==="all"?"all":+b.dataset.v);MockSetup();};
+  pick("#md","deck");pick("#mp","prio",true);pick("#mn","n",true);pick("#ms","secs",true);
+  $("#go").onclick=()=>{MK.items=shuffle(pool).slice(0,MK.n).map(c=>({id:c.id,started:0,revealed:false,hit:[]}));MK.i=0;MK.phase="run";Mock();};
+}
+function MockDone(){
+  const rows=MK.items.map(x=>{const c=BYID[x.id];const h=x.hit.filter(Boolean).length;return{c,h,n:c.k.length,took:x.took};});
+  const weak=rows.filter(r=>r.h/r.n<0.6);
+  const pct=Math.round(rows.reduce((a,r)=>a+r.h/r.n,0)/rows.length*100);
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Interview debrief</h1>
+   <div class="sheet"><div class="score">${pct}%</div><div class="muted">of key points covered across ${rows.length} answers</div></div>
+   <div class="sheet" style="display:grid;gap:10px">${rows.map(r=>`<div style="display:grid;gap:4px"><div class="small"><b>${r.c.q}</b></div>
+     <div class="row between num tiny"><span class="${r.h/r.n<0.6?"p1":""}">${r.h}/${r.n} points</span><span class="muted">${r.took!=null?r.took+"s":"untimed"}</span></div>
+     <div class="bar"><i class="m" style="width:${r.h/r.n*100}%"></i></div></div>`).join("")}</div>
+   <div class="row">${weak.length?`<button class="btn" id="tofc">Review ${weak.length} weak answer${weak.length>1?"s":""} in flashcards</button>`:""}<button class="btn ghost" id="again">New interview</button></div>
+  </section>`;
+  $("#again").onclick=()=>{MK.phase="setup";Mock();};
+  if(weak.length)$("#tofc").onclick=()=>{FC.mode="study";FC.queue=weak.map(r=>r.c.id);FC.i=0;FC.shown=false;FC.cram=true;FC.key=S.set.deck+"|"+S.set.prio;go("cards");};
+}
+
+route();setSync();
+})();
+</script>
+</body>
+</html>
