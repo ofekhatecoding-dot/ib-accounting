@@ -1942,21 +1942,22 @@ function Quiz(){
   else $("#next").onclick=()=>{QZ.i++;if(QZ.i>=QZ.items.length)QZ.phase="done";Quiz();toTop();};
 }
 function QuizSetup(){
-  QZ=QZ||{deck:"all",n:10,misses:false,hard:false,phase:"setup"};
-  const pool=MCQ.filter(m=>(QZ.deck==="all"||m.s==QZ.deck)&&(!QZ.misses||(S.mcq[m.ix]&&S.mcq[m.ix].miss))&&(!QZ.hard||m.h));
+  QZ=QZ||{deck:"all",n:10,misses:false,hard:false,std:false,phase:"setup"};
+  const pool=MCQ.filter(m=>(QZ.deck==="all"||m.s==QZ.deck)&&(!QZ.misses||(S.mcq[m.ix]&&S.mcq[m.ix].miss))&&(!QZ.hard||m.h)&&(!QZ.std||!m.h));
   const hardCount=MCQ.filter(m=>m.h&&(QZ.deck==="all"||m.s==QZ.deck)).length;
+  const stdCount=MCQ.filter(m=>!m.h&&(QZ.deck==="all"||m.s==QZ.deck)).length;
   const missCount=MCQ.filter(m=>S.mcq[m.ix]&&S.mcq[m.ix].miss).length;
   app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz</h1>
    <p class="muted" style="margin:0">Multiple choice with an explanation after every answer. ${MCQ.length} questions in the bank.</p>
    <div class="sheet" style="display:grid;gap:14px">
     <div><div class="label">Section</div><div class="chips" id="qd">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${QZ.deck==k}">${l}</button>`).join("")}</div></div>
     <div><div class="label">Length</div><div class="chips" id="qn">${[5,10,20].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${QZ.n===n}">${n}</button>`).join("")}</div></div>
-    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses&&!QZ.hard}">Any</button><button class="chip" data-v="2" aria-pressed="${QZ.hard}" ${hardCount?"":"disabled"}>Hard only (${hardCount})</button><button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Only my misses (${missCount})</button></div></div>
+    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses&&!QZ.hard&&!QZ.std}">Any</button><button class="chip" data-v="3" aria-pressed="${QZ.std}" ${stdCount?"":"disabled"}>Standard only (${stdCount})</button><button class="chip" data-v="2" aria-pressed="${QZ.hard}" ${hardCount?"":"disabled"}>Hard only (${hardCount})</button><button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Only my misses (${missCount})</button></div></div>
     <button class="btn wide" id="go" ${pool.length?"":"disabled"}>Start ${Math.min(QZ.n,pool.length)} questions</button>
    </div></section>`;
   $("#qd").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.deck=b.dataset.v==="all"?"all":+b.dataset.v;QuizSetup();};
   $("#qn").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.n=+b.dataset.v;QuizSetup();};
-  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QZ.hard=b.dataset.v==="2";QuizSetup();};
+  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QZ.hard=b.dataset.v==="2";QZ.std=b.dataset.v==="3";QuizSetup();};
   $("#go").onclick=()=>{QZ.items=shuffle(pool).slice(0,QZ.n).map(m=>({ix:m.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
 }
 function QuizDone(){
