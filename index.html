@@ -1185,6 +1185,227 @@ o:[`$60`,`$19`,`$3.75`,`$11`],c:0,e:`Price = EPS × P/E = 4 × 15 = 60.`},
 o:[`Only the agreed contributions`,`A guaranteed retirement benefit`,`Investment returns for employees`,`Nothing at all`],c:0,e:`A defined benefit plan promises the benefit, so the employer bears the risk and must estimate it.`}
 );
 
+// Hard questions (added Dec 28, 2026): multi-step scenarios, combined concepts and common traps.
+// h:1 marks them for the "Hard only" quiz filter. Appended after the existing list so earlier
+// questions keep their positions and saved quiz history still matches.
+window.MCQ.push(
+// ---- Section 1: Statements & accruals (hard)
+{s:1,h:1,r:"link",q:`A company records a $100 sale on credit. The goods came from inventory that cost $40. Tax is 25% and paid in cash. What happens to cash this period?`,
+o:[`−$15`,`+$45`,`+$60`,`−$100`],c:0,e:`Net income = (100 − 40) × 0.75 = 45. CFO: +45, then A/R up 100 (−100) and inventory down 40 (+40) → −15. The only cash that moved was the $15 of tax.`},
+{s:1,h:1,r:"link",q:`Same transaction ($100 credit sale, $40 of inventory, 25% tax paid in cash). How do total assets change?`,
+o:[`+$45`,`+$60`,`+$100`,`−$15`],c:0,e:`Cash −15, A/R +100, inventory −40 → +45, which matches retained earnings +45. Liabilities don't change.`},
+{s:1,h:1,r:"link",q:`$30 of wages are earned by employees but not paid until next year. Tax is 25% and paid in cash. Which set of changes is right?`,
+o:[`Net income −$22.50, cash +$7.50, liabilities +$30`,`Net income −$30, cash −$30, liabilities $0`,`Net income −$22.50, cash −$22.50, liabilities +$30`,`Net income $0, cash $0, liabilities +$30`],c:0,e:`The accrued expense lowers taxes paid by 7.50 while no wages are paid yet: −22.5 + 30 accrued = +7.5. Assets +7.5 = liabilities +30 and equity −22.5.`},
+{s:1,h:1,r:"accrual",q:`On January 1 a company pays $120 for 12 months of insurance. Ignoring tax, what is the effect on January's cash from operations?`,
+o:[`−$120`,`−$10`,`−$110`,`$0`],c:0,e:`Net income falls by one month of expense (−10), and the prepaid asset rises by 110 (−110), so CFO is −120: the full cash payment.`},
+{s:1,h:1,r:"depni",q:`A company raises BOOK depreciation by $10 but its TAX depreciation doesn't change (25% tax). What happens to cash?`,
+o:[`Nothing; the lower book tax expense isn't a cash saving`,`+$2.50`,`+$7.50`,`−$7.50`],c:0,e:`Net income falls 7.5, depreciation adds back 10, but cash taxes didn't change, so a −2.5 deferred tax adjustment brings CFO to 0. PP&E −10 = deferred tax liability −2.5 + retained earnings −7.5.`},
+{s:1,h:1,r:"defrev",q:`A customer prepays $90 for 3 months of service. After the first month is delivered, with 20% tax paid in cash, which is right?`,
+o:[`Deferred revenue $60, net income +$24, cash +$84`,`Deferred revenue $90, net income $0, cash +$90`,`Deferred revenue $30, net income +$72, cash +$90`,`Deferred revenue $60, net income +$30, cash +$90`],c:0,e:`One month earned: revenue 30, tax 6, net income 24. Cash = 90 received − 6 tax = 84. Two months (60) are still owed.`},
+{s:1,h:1,r:"defrev",q:`A software company bills and collects a $1,200 annual license on October 1. Its fiscal year ends December 31. At year-end, what are revenue recognized and deferred revenue?`,
+o:[`Revenue $300, deferred revenue $900`,`Revenue $1,200, deferred revenue $0`,`Revenue $900, deferred revenue $300`,`Revenue $0, deferred revenue $1,200`],c:0,e:`3 of 12 months have been delivered (Oct–Dec). The remaining 9 months stay a liability.`},
+{s:1,h:1,r:"accrual",q:`This year a company made $1,000 of sales but collected $800, and incurred $700 of expenses but paid $650. Accrual profit vs cash profit?`,
+o:[`$300 accrual, $150 cash`,`$150 accrual, $300 cash`,`$300 for both`,`$350 accrual, $150 cash`],c:0,e:`Accrual: 1,000 − 700 = 300. Cash: 800 − 650 = 150. The gap is the build-up in receivables (200), partly offset by unpaid expenses (50).`},
+{s:1,h:1,r:"intcfs",q:`$10 of interest is accrued but not yet paid. Tax is 25% and paid in cash. Effect on cash from operations?`,
+o:[`+$2.50`,`−$7.50`,`−$10.00`,`$0`],c:0,e:`Net income −7.5, accrued interest liability +10 → CFO +2.5, the tax saving. When the interest is paid next year, CFO falls by 10.`},
+{s:1,h:1,r:"dividend",q:`A company declares a $25 dividend in December that will be paid in January. At December 31, what has changed?`,
+o:[`Retained earnings −$25 and dividends payable +$25; cash unchanged`,`Cash −$25 and retained earnings −$25`,`Net income −$25`,`Nothing until it's paid`],c:0,e:`Declaring creates a liability. Cash moves in January, when CFF shows the payment.`},
+{s:1,h:1,r:"capex",q:`A $100 cost could be expensed now or capitalized and depreciated over 5 years (25% tax, same for books and tax). In year 1, how much higher is net income if it's capitalized?`,
+o:[`$60`,`$80`,`$75`,`$100`],c:0,e:`Expensed: −100 × 0.75 = −75. Capitalized: −20 depreciation × 0.75 = −15. Difference = 60.`},
+{s:1,h:1,r:"capex",q:`Same $100 cost: what is true in year 1 if it's capitalized instead of expensed?`,
+o:[`CFO is higher, but total cash is lower because the tax deduction comes more slowly`,`CFO and total cash are both higher`,`CFO is lower and total cash is higher`,`Nothing changes on the cash flow statement`],c:0,e:`Capitalized: CFO = −15 + 20 = +5 and CFI −100 → −95. Expensed: CFO −75 (100 cost less 25 of tax saved). Capitalizing makes CFO look better, but less tax is saved in year 1.`},
+{s:1,h:1,r:"slvacc",q:`Over an asset's whole life, how does total depreciation under straight-line compare with an accelerated method?`,
+o:[`It's the same; only the timing differs`,`Straight-line is always higher`,`Accelerated is always higher`,`It depends on the tax rate`],c:0,e:`Both write off cost minus salvage. That's why the deferred tax liability created early on reverses later.`},
+{s:1,h:1,r:"salvage",q:`A machine costs $120, has a $20 salvage value and a 5-year life. After 3 years it's sold for $70. What gain or loss is recorded?`,
+o:[`Gain of $10`,`Loss of $10`,`Gain of $50`,`Loss of $50`],c:0,e:`Annual depreciation (120 − 20) ÷ 5 = 20. Book value after 3 years = 120 − 60 = 60. Sale at 70 → gain of 10.`},
+{s:1,h:1,r:"goodwill",q:`An acquirer pays $1,200 for a company with $500 of book equity. Its assets are written up by $300 to fair value, and $100 of new intangibles are identified. Goodwill (ignore deferred taxes)?`,
+o:[`$300`,`$700`,`$400`,`$600`],c:0,e:`Fair value of net identifiable assets = 500 + 300 + 100 = 900. Goodwill = 1,200 − 900 = 300.`},
+{s:1,h:1,r:"gwamort",q:`A $50 goodwill impairment is NOT tax-deductible. Effect on net income and cash?`,
+o:[`Net income −$50, cash unchanged`,`Net income −$37.50, cash +$12.50`,`Net income −$50, cash −$50`,`No effect on either`],c:0,e:`No tax deduction means no tax saving: net income takes the full hit, and the non-cash charge is added back, so cash is unchanged.`},
+{s:1,h:1,r:"fmvppe",q:`A factory's market value falls well below its book value and the decline is permanent. Under US GAAP the company should:`,
+o:[`Test it for impairment and write it down if impaired`,`Mark it to market every quarter`,`Do nothing; PP&E always stays at cost less depreciation`,`Increase depreciation to catch up`],c:0,e:`PP&E isn't written UP to market, but impaired assets ARE written down. That's conservatism.`},
+{s:1,h:1,r:"re",q:`Beginning retained earnings $500, net income $120, dividends $30, share buybacks $50. Ending retained earnings?`,
+o:[`$590`,`$540`,`$640`,`$620`],c:0,e:`500 + 120 − 30 = 590. Buybacks go to treasury stock, not retained earnings.`},
+{s:1,h:1,r:"re",q:`Beginning equity $1,000. Net income $120, dividends $30, buybacks $50, stock-based compensation $20. Ending shareholders' equity?`,
+o:[`$1,060`,`$1,090`,`$1,040`,`$1,110`],c:0,e:`1,000 + 120 − 30 − 50 + 20 = 1,060. SBC adds to paid-in capital, buybacks reduce equity through treasury stock.`},
+{s:1,h:1,r:"price10",q:`A company's share price doubles overnight. Which of these changes?`,
+o:[`Market capitalization only`,`Book equity and market capitalization`,`Total assets`,`Retained earnings`],c:0,e:`Nothing on the balance sheet reflects the share price. The company's own books don't move.`},
+{s:1,h:1,r:"lifo",q:`Beginning inventory: 10 units at $10. Purchases: 10 at $12, then 10 at $14. 15 units are sold. COGS under LIFO?`,
+o:[`$200`,`$160`,`$180`,`$210`],c:0,e:`LIFO sells the newest first: 10 × 14 + 5 × 12 = 200. FIFO would be 10 × 10 + 5 × 12 = 160.`},
+{s:1,h:1,r:"lifo",q:`Same inventory (10 @ $10, 10 @ $12, 10 @ $14; 15 sold). Ending inventory under FIFO?`,
+o:[`$200`,`$160`,`$180`,`$140`],c:0,e:`FIFO keeps the newest units: 5 × 12 + 10 × 14 = 200. Under LIFO it would be 160. Total goods available is 360 either way.`},
+{s:1,h:1,r:"lifo",q:`In that same example, how much tax does LIFO save versus FIFO at a 25% tax rate?`,
+o:[`$10`,`$40`,`$5`,`$0`],c:0,e:`LIFO COGS is 40 higher (200 vs 160), so taxable income is 40 lower × 25% = 10.`},
+{s:1,h:1,r:"lifo",q:`Costs are rising. A company switches from LIFO to FIFO for both books and taxes. What happens to cash from operations?`,
+o:[`It falls, because higher taxable income means higher taxes`,`It rises, along with net income`,`It doesn't change`,`It rises, because COGS is lower`],c:0,e:`Net income rises, but the extra profit isn't extra cash; the higher tax bill is. A good example of why earnings and cash can move in opposite directions.`},
+{s:1,h:1,r:"eps",q:`100 shares were outstanding on January 1 and 20 new shares were issued on July 1. Net income was $220. Basic EPS?`,
+o:[`$2.00`,`$1.83`,`$2.20`,`$1.10`],c:0,e:`Weighted shares = 100 + 20 × 6/12 = 110. EPS = 220 ÷ 110 = 2.00.`},
+{s:1,h:1,r:"eps",q:`100 basic shares. 10 options with a $20 strike; share price $50. Diluted shares under the treasury stock method?`,
+o:[`106`,`110`,`104`,`100`],c:0,e:`Proceeds 10 × 20 = 200 buy back 200 ÷ 50 = 4 shares. Net new shares = 6.`},
+{s:1,h:1,r:"eps",q:`A company has options with a $60 strike and its shares trade at $45. How do they affect diluted EPS?`,
+o:[`They're excluded because exercising them would be anti-dilutive`,`They're fully included`,`Half are included`,`They increase basic EPS`],c:0,e:`Out-of-the-money options wouldn't be exercised, so they're left out of the diluted count.`},
+{s:1,h:1,r:"retention",q:`Net income $200. Dividends $60 and buybacks $40. Dividend payout ratio and retention ratio?`,
+o:[`Payout 30%, retention 70%`,`Payout 50%, retention 50%`,`Payout 20%, retention 80%`,`Payout 30%, retention 50%`],c:0,e:`Payout and retention are about dividends: 60 ÷ 200 = 30% paid, 70% retained. Buybacks aren't part of these ratios.`},
+{s:1,h:1,r:"revrec",q:`A phone sells for $500 and includes 2 years of software updates valued at $24. On the day of sale, what revenue is recognized?`,
+o:[`$476`,`$500`,`$24`,`$488`],c:0,e:`The updates are a separate obligation still to be delivered, so $24 is deferred and recognized over 24 months.`},
+{s:1,h:1,r:"inflate",q:`Which change would RAISE reported earnings but LOWER operating cash flow?`,
+o:[`Switching from LIFO to FIFO when costs are rising`,`Lengthening asset useful lives`,`Capitalizing software costs instead of expensing them`,`Skipping an asset impairment`],c:0,e:`Higher profits mean higher taxes. Useful lives and skipped impairments don't touch cash; capitalizing moves spending from CFO to CFI.`},
+{s:1,h:1,r:"conserv",q:`Which treatment follows the conservatism principle?`,
+o:[`Writing inventory down to its lower market value, but never above cost`,`Marking land up to market value`,`Recognizing revenue when the contract is signed`,`Recording an expected lawsuit gain right away`],c:0,e:`Losses are recognized when they become likely; gains wait until they're realized.`},
+{s:1,h:1,r:"intintang",q:`Company A builds a brand in-house over 10 years. Company B buys an identical brand in an acquisition. Which is true?`,
+o:[`Only B shows the brand as an asset`,`Both show it at fair value`,`Only A shows it, at cost`,`Neither can ever show a brand`],c:0,e:`Internally built intangibles have no verifiable value. In an acquisition the price paid is objective, so part of it is allocated to the brand.`},
+{s:1,h:1,r:"arcash",q:`Revenue grows 25% while DSO stays at 60 days. What happens to the gap between net income and cash from operations?`,
+o:[`CFO lags net income because receivables grow with revenue`,`CFO grows faster than net income`,`They grow equally`,`It has no effect since DSO didn't change`],c:0,e:`Even with constant DSO, receivables rise in line with sales, tying up cash. Fast-growing companies often show weak cash flow for this reason.`},
+{s:1,h:1,r:"apcash",q:`A company buys $30 of inventory on credit and sells none of it. Effect on cash from operations?`,
+o:[`$0`,`−$30`,`+$30`,`−$60`],c:0,e:`Inventory +30 is −30 in CFO; A/P +30 is +30 in CFO. They cancel until the supplier is paid.`},
+{s:1,h:1,r:"invcfs",q:`A company pays $50 cash for inventory this year and sells it next year at a profit. In THIS year, what changes?`,
+o:[`CFO −$50; net income and total assets unchanged`,`CFO −$50 and net income −$50`,`CFI −$50`,`Nothing`],c:0,e:`Cash turns into inventory: same total assets, no expense until it's sold.`},
+{s:1,h:1,r:"cfs",q:`Which transaction changes cash but has NO effect on net income?`,
+o:[`Repaying $100 of debt principal`,`Paying $100 of salaries`,`Recording $100 of depreciation`,`Writing off $100 of inventory`],c:0,e:`Principal repayment is a financing flow. Salaries hit both; depreciation and write-offs hit net income but not cash directly.`},
+{s:1,h:1,r:"pickone",q:`You have this year's income statement and both the beginning and ending balance sheets. Which item can you NOT reliably derive?`,
+o:[`The split of the change in PP&E between capex and asset sales`,`Change in accounts receivable`,`Net income`,`Change in cash`],c:0,e:`Net PP&E change = capex − depreciation − assets sold. Without detail, you can't separate capex from asset sales.`},
+{s:1,h:1,r:"fv2008",q:`A bank holds an illiquid mortgage bond whose market price drops 30%. Under mark-to-market rules, the immediate effect is:`,
+o:[`A loss that reduces equity and regulatory capital, even if the bond keeps paying`,`No effect until the bond defaults`,`A gain on the balance sheet`,`Only a footnote disclosure`],c:0,e:`That's why fair-value accounting amplified the 2008 crisis: losses hit capital before any cash loss.`},
+
+// ---- Section 2: Statement analysis (hard)
+{s:2,h:1,r:"fcwc",q:`Revenue grows from $1,000 to $1,200 and DSO stays at 36.5 days. What does the change in receivables do to cash flow?`,
+o:[`−$20`,`+$20`,`−$200`,`$0`],c:0,e:`A/R = DSO ÷ 365 × revenue: 100 → 120. A 20 increase in A/R uses 20 of cash.`},
+{s:2,h:1,r:"ccc",q:`DSO goes 40 → 35, DIO 50 → 55, DPO 30 → 40. What happens to the cash conversion cycle?`,
+o:[`It improves by 10 days (60 → 50)`,`It worsens by 10 days`,`It improves by 5 days`,`It stays at 60`],c:0,e:`Old: 40 + 50 − 30 = 60. New: 35 + 55 − 40 = 50.`},
+{s:2,h:1,r:"dso",q:`COGS is $730 a year. DIO rises from 30 to 40 days. What is the cash impact?`,
+o:[`−$20`,`+$20`,`−$10`,`−$73`],c:0,e:`COGS per day = 2. Inventory goes from 60 to 80, absorbing 20 of cash.`},
+{s:2,h:1,r:"dnwc",q:`A/R +$20, inventory −$5, A/P +$10, accrued expenses −$3. What is the working capital effect on cash?`,
+o:[`−$8`,`+$8`,`−$22`,`+$12`],c:0,e:`Cash effect: −20 (A/R) + 5 (inventory) + 10 (A/P) − 3 (accrued) = −8.`},
+{s:2,h:1,r:"ebitdaocf",q:`EBITDA $200, capex $60, increase in NWC $10, cash taxes $30, cash interest $20. Free cash flow to equity before debt repayments?`,
+o:[`$80`,`$110`,`$140`,`$100`],c:0,e:`200 − 60 − 10 − 30 − 20 = 80. That's well below EBITDA, which is why EBITDA isn't cash flow.`},
+{s:2,h:1,r:"nonrec",q:`Reported EBITDA is $100. It includes a $15 restructuring charge and a $5 one-time gain. Adjusted EBITDA?`,
+o:[`$110`,`$120`,`$90`,`$100`],c:0,e:`Add back the one-off charge (+15) and remove the one-off gain (−5).`},
+{s:2,h:1,r:"nonrec",q:`A company has booked a "one-time" restructuring charge in each of the last five years. How should you treat it?`,
+o:[`As effectively recurring, so don't add it back`,`Always add it back`,`Add back half`,`Ignore it entirely`],c:0,e:`If it happens every year, it's part of the cost of running the business.`},
+{s:2,h:1,r:"margins",q:`Two companies have identical 20% EBITDA margins. One has no debt; the other has a lot. Which is most likely?`,
+o:[`The levered company has a lower net margin`,`The levered company has a higher EBITDA margin`,`Both have identical net margins`,`The unlevered company has a lower gross margin`],c:0,e:`EBITDA is before interest, so leverage only shows up below the line, in net income.`},
+{s:2,h:1,r:"margins",q:`A company starts capitalizing $10 of software costs it used to expense in SG&A. What happens to EBITDA?`,
+o:[`It rises by $10, because the later amortization sits below EBITDA`,`It falls by $10`,`It doesn't change`,`It rises by the after-tax amount only`],c:0,e:`A common reason EBITDA flatters: costs move from operating expense to capex, then to amortization.`},
+{s:2,h:1,r:"line",q:`Under US GAAP, where does an operating lease's cost appear relative to EBITDA?`,
+o:[`Above EBITDA, as a single operating expense, so it lowers EBITDA`,`Below EBITDA, split into depreciation and interest`,`Only on the balance sheet`,`In financing cash flow only`],c:0,e:`A finance lease is split into depreciation and interest below EBITDA, so switching lease types changes EBITDA. (Under IFRS 16 nearly all leases sit below EBITDA.)`},
+{s:2,h:1,r:"roaroe",q:`Net margin 5%, asset turnover 2.0x, assets ÷ equity 3.0x. ROE?`,
+o:[`30%`,`10%`,`15%`,`6%`],c:0,e:`DuPont: 5% × 2.0 × 3.0 = 30%. ROA is 5% × 2.0 = 10%.`},
+{s:2,h:1,r:"roarel",q:`A company borrows to buy back shares. Operations don't change. ROE most likely:`,
+o:[`Rises, because equity shrinks (though interest trims net income)`,`Falls`,`Stays the same`,`Equals ROA`],c:0,e:`Higher leverage raises ROE without the business improving, which is why ROE alone can mislead.`},
+{s:2,h:1,r:"roashort",q:`A company has negative shareholders' equity after years of large buybacks, and positive net income. Its ROE is:`,
+o:[`Not meaningful; use ROA or ROIC instead`,`Very high and a strong signal`,`Exactly equal to ROA`,`Always zero`],c:0,e:`Dividing profit by negative equity gives a negative or meaningless figure.`},
+{s:2,h:1,r:"roic",q:`A company's ROE is 25% thanks to heavy leverage, but its ROIC is 6% against an 8% WACC. Is it creating value?`,
+o:[`No; its operations earn less than the cost of capital`,`Yes, because ROE is 25%`,`Yes, because ROIC is positive`,`Can't tell without EPS`],c:0,e:`ROIC measures returns on all capital, so it's the cleaner test. Leverage is inflating ROE.`},
+{s:2,h:1,r:"credit",q:`Debt $500, cash $100, EBITDA $100. Gross and net leverage?`,
+o:[`5.0x gross, 4.0x net`,`4.0x gross, 5.0x net`,`5.0x both`,`6.0x gross, 4.0x net`],c:0,e:`500 ÷ 100 = 5.0x; (500 − 100) ÷ 100 = 4.0x.`},
+{s:2,h:1,r:"creditratio",q:`EBITDA $100, capex $20, interest $40. What is (EBITDA − capex) ÷ interest, and why might a lender prefer it to EBITDA ÷ interest?`,
+o:[`2.0x; it reflects the cash needed for capex`,`2.5x; it's easier to calculate`,`2.0x; it ignores capex`,`5.0x; it includes taxes`],c:0,e:`80 ÷ 40 = 2.0x versus 2.5x on plain EBITDA. For capital-intensive businesses the capex-adjusted ratio is more realistic.`},
+{s:2,h:1,r:"dscr",q:`EBITDA $150, capex $30, interest $40, required principal $40. DSCR?`,
+o:[`1.5x`,`3.0x`,`1.9x`,`3.75x`],c:0,e:`(150 − 30) ÷ (40 + 40) = 120 ÷ 80 = 1.5x.`},
+{s:2,h:1,r:"fccr",q:`EBIT $70, lease payments $30, interest $20. Fixed charge coverage?`,
+o:[`2.0x`,`1.4x`,`3.5x`,`3.3x`],c:0,e:`(70 + 30) ÷ (30 + 20) = 2.0x.`},
+{s:2,h:1,r:"quick",q:`Current assets $100, current liabilities $50. The company uses $20 of cash to pay suppliers. What happens to the current ratio?`,
+o:[`It rises from 2.0x to 2.67x`,`It falls from 2.0x to 1.6x`,`It stays at 2.0x`,`It falls to 1.0x`],c:0,e:`New ratio 80 ÷ 30 = 2.67x. When the ratio is above 1, paying liabilities with cash pushes it higher, a known way to dress up the balance sheet.`},
+{s:2,h:1,r:"quick",q:`Current assets $100 (including $40 of inventory), current liabilities $50. The company buys $10 of inventory on credit. Quick ratio before and after?`,
+o:[`1.2x → 1.0x`,`1.2x → 1.4x`,`2.0x → 1.83x`,`1.2x → 1.2x`],c:0,e:`Quick excludes inventory: 60 ÷ 50 = 1.2x, then 60 ÷ 60 = 1.0x. The current ratio moves from 2.0x to 1.83x.`},
+{s:2,h:1,r:"crmislead",q:`Which balance sheet makes the current ratio most misleading?`,
+o:[`One with a large inventory of obsolete products and slow-paying customers`,`One with mostly cash and few payables`,`One with no inventory`,`One with only long-term debt`],c:0,e:`The ratio counts inventory and receivables at full value even if they won't turn into cash.`},
+{s:2,h:1,r:"invturn",q:`COGS $600, average inventory $100. Inventory turnover and days inventory (365-day year)?`,
+o:[`6.0x and about 61 days`,`6.0x and 100 days`,`0.17x and 61 days`,`6.0x and 36.5 days`],c:0,e:`600 ÷ 100 = 6.0x; 365 ÷ 6 ≈ 60.8 days.`},
+{s:2,h:1,r:"assetturn",q:`Grocery chain A has a 2% net margin and 3.0x asset turnover. Luxury brand B has a 15% margin and 0.5x turnover. Which has the higher ROA?`,
+o:[`B: 7.5% vs A: 6.0%`,`A: 6.0% vs B: 7.5%`,`They're equal`,`A, because turnover matters more`],c:0,e:`ROA = margin × turnover: A = 6.0%, B = 7.5%. Different business models can reach similar returns.`},
+{s:2,h:1,r:"organic",q:`Reported revenue is up 10%. Acquisitions added 6 points and currency moves cost 2 points. Organic growth?`,
+o:[`6%`,`2%`,`4%`,`10%`],c:0,e:`Constant-currency growth = 10% + 2% = 12%; less 6% from acquisitions = 6% organic.`},
+{s:2,h:1,r:"capexdep",q:`Capex has been about 1.0x depreciation for years. A reasonable estimate of maintenance capex is:`,
+o:[`Roughly equal to depreciation`,`Zero`,`Twice depreciation`,`Equal to net income`],c:0,e:`For a mature company, depreciation is a common proxy for what it costs to keep the asset base intact.`},
+{s:2,h:1,r:"profbk",q:`A fast-growing company is profitable but its CFO is negative. The most likely reason?`,
+o:[`Working capital (receivables and inventory) is growing faster than profits`,`Its depreciation is too high`,`It pays too much in dividends`,`Its EBITDA margin is falling`],c:0,e:`Growth absorbs cash before it produces cash, which is how profitable companies can run out of money.`},
+{s:2,h:1,r:"negwc",q:`A subscription business with negative working capital grows quickly. Effect on cash flow?`,
+o:[`Growth generates cash, because customers prepay before costs are paid`,`Growth uses cash`,`No effect`,`Cash falls by the growth rate`],c:0,e:`Deferred revenue rises with sales, funding the business. The opposite of the usual working capital drag.`},
+{s:2,h:1,r:"dso",q:`A company stretches DPO from 30 to 60 days just before year-end. What's the most accurate way to read the jump in CFO?`,
+o:[`A one-time boost that reverses unless DPO stays stretched`,`A permanent improvement in profitability`,`A rise in revenue`,`A drop in risk`],c:0,e:`Paying suppliers later delays cash out; it isn't recurring cash generation.`},
+{s:2,h:1,r:"fcppe",q:`Beginning PP&E $400, capex $70, depreciation $50. An asset with a $20 net book value is sold. Ending PP&E?`,
+o:[`$400`,`$420`,`$440`,`$380`],c:0,e:`400 + 70 − 50 − 20 = 400.`},
+{s:2,h:1,r:"avgden",q:`A company doubles its assets with an acquisition on the last day of the year. Using year-end assets instead of average assets would make ROA:`,
+o:[`Look much lower than it really was for the year`,`Look higher`,`Exactly the same`,`Undefined`],c:0,e:`The new assets earned nothing during the year, so using them all overstates the base. Averages fix that.`},
+
+// ---- Section 3: Advanced (hard)
+{s:3,h:1,r:"buybackeps",q:`Net income $100, 50 shares at $20. The company borrows $200 at 5% (tax 25%) to buy back shares. New EPS?`,
+o:[`About $2.31`,`$2.00`,`$2.50`,`About $1.85`],c:0,e:`Shares fall by 200 ÷ 20 = 10 → 40. After-tax interest = 10 × 0.75 = 7.5 → net income 92.5. EPS = 92.5 ÷ 40 = 2.31, up from 2.00.`},
+{s:3,h:1,r:"buybackeps",q:`When is a debt-funded buyback accretive to EPS?`,
+o:[`When the earnings yield (EPS ÷ price) is above the after-tax cost of debt`,`Whenever the share price is rising`,`Only when the P/E is above 30x`,`Never; debt always dilutes EPS`],c:0,e:`In the last question, earnings yield = 2 ÷ 20 = 10%, well above the 3.75% after-tax cost of debt.`},
+{s:3,h:1,r:"issueeps",q:`Acquirer: net income $100, 100 shares at $20. It buys a target earning $30 for $300, paid in new shares at $20. Combined EPS (no synergies)?`,
+o:[`About $1.13, accretive`,`$1.00, neutral`,`About $0.87, dilutive`,`$1.30`],c:0,e:`15 new shares → 115. Net income 130 ÷ 115 = 1.13 vs 1.00. A 20x P/E acquirer buying a 10x P/E target with stock is accretive.`},
+{s:3,h:1,r:"etr",q:`Pre-tax income $200, tax expense $42, cash taxes paid $30. Effective tax rate, and what happens to the deferred tax liability?`,
+o:[`21%; DTL rises by $12`,`15%; DTL rises by $12`,`21%; DTL falls by $12`,`15%; no change`],c:0,e:`ETR uses tax expense: 42 ÷ 200 = 21%. The 12 expensed but not yet paid becomes a deferred tax liability.`},
+{s:3,h:1,r:"dtl",q:`Late in an asset's life, tax depreciation is lower than book depreciation. What happens?`,
+o:[`The DTL reverses: cash taxes are higher than tax expense`,`The DTL keeps growing`,`A new DTA is created from NOLs`,`Nothing changes`],c:0,e:`The tax deferred early is paid back later. Total depreciation is the same; only timing differs.`},
+{s:3,h:1,r:"dtl",q:`Which describes a DTL created by accelerated tax depreciation?`,
+o:[`Taxes deferred to the future, effectively an interest-free loan from the government`,`Taxes the company will never pay`,`A tax refund owed to the company`,`A penalty for late filing`],c:0,e:`It's a timing difference that reverses as the asset ages.`},
+{s:3,h:1,r:"nol",q:`A company has a $500 post-2017 NOL and $400 of taxable income this year (21% tax). Tax owed and NOL left?`,
+o:[`$16.80 owed; $180 NOL left`,`$0 owed; $100 NOL left`,`$84 owed; $500 left`,`$16.80 owed; $100 left`],c:0,e:`It can offset up to 80% of 400 = 320. Taxable 80 × 21% = 16.80. NOL left = 500 − 320 = 180, carried forward indefinitely.`},
+{s:3,h:1,r:"dta",q:`A company with a large NOL deferred tax asset starts losing money again with no end in sight. What happens to the DTA's value?`,
+o:[`It may need a valuation allowance, since the NOLs may never be used`,`It increases automatically`,`It turns into a DTL`,`It becomes cash`],c:0,e:`A DTA is only worth something if there will be future taxable income to use it against.`},
+{s:3,h:1,r:"sbc",q:`$10 of stock-based compensation, 25% tax rate (deductible). Effect on shareholders' equity?`,
+o:[`+$2.50`,`−$7.50`,`+$10.00`,`$0`],c:0,e:`Retained earnings −7.5 (the expense after tax), paid-in capital +10 (new equity) → +2.5, matching the +2.5 of cash from the tax saving.`},
+{s:3,h:1,r:"sbc",q:`Company A pays $20 of bonuses in cash; company B pays the same value in stock. Which reports the higher cash from operations?`,
+o:[`B, because SBC is added back as non-cash`,`A`,`They're equal`,`Neither; bonuses aren't in CFO`],c:0,e:`B's FCF looks better, but shareholders bear the cost through dilution. That's why many analysts subtract SBC from FCF.`},
+{s:3,h:1,r:"allowance",q:`A $15 receivable is written off against an existing allowance for doubtful accounts. Effect on net A/R and net income?`,
+o:[`No change to either`,`Net A/R −$15 and net income −$15`,`Net income −$15 only`,`Net A/R +$15`],c:0,e:`Gross A/R and the allowance both fall 15. The expense was recognized earlier, when the allowance was built.`},
+{s:3,h:1,r:"writedown",q:`Inventory with a $100 cost is written down to $80, then sold the next year for $90. What gross profit is recorded next year?`,
+o:[`$10`,`−$10`,`$90`,`$0`],c:0,e:`COGS is the written-down value of 80: 90 − 80 = 10. The 20 loss was already taken in the year of the write-down.`},
+{s:3,h:1,r:"sellbldg",q:`A building with a $30 book value sells for $50 (25% tax). Which set is right?`,
+o:[`Net income +$15, CFO −$5, CFI +$50, cash +$45`,`Net income +$20, CFO +$20, CFI +$30, cash +$50`,`Net income +$15, CFO +$15, CFI +$50, cash +$65`,`Net income +$15, CFO $0, CFI +$45, cash +$45`],c:0,e:`Gain 20, tax 5 → net income 15. CFO = 15 − 20 gain = −5 (the tax). CFI = full 50 proceeds. Cash = 45.`},
+{s:3,h:1,r:"debtppe",q:`A company borrows $300 at 8% and buys $300 of PP&E with a 6-year life (no salvage), 30% tax. Year-1 change in net income and in cash?`,
+o:[`Net income −$51.80, cash −$1.80`,`Net income −$74.00, cash −$24.00`,`Net income −$51.80, cash +$50.00`,`Net income −$16.80, cash −$1.80`],c:0,e:`Interest 24 + depreciation 50 = 74 × 0.7 = 51.8. Cash: −51.8 + 50 depreciation = −1.8 (interest paid less the tax saving on the depreciation).`},
+{s:3,h:1,r:"pik",q:`$100 of debt carries 12% PIK interest, compounding annually with no cash payments. What's owed after 3 years?`,
+o:[`About $140.49`,`$136.00`,`$112.00`,`$133.10`],c:0,e:`100 × 1.12³ = 140.49. Simple interest would give 136; PIK compounds.`},
+{s:3,h:1,r:"pik100",q:`Compared with paying $100 of interest in cash (30% tax), how much more cash does the company keep if the interest is PIK?`,
+o:[`$100`,`$30`,`$70`,`$0`],c:0,e:`Cash interest: −100 + 30 tax saving = −70. PIK: +30 tax saving, no payment. Difference = 100, but the debt grows by 100.`},
+{s:3,h:1,r:"oid",q:`$500 face-value debt is issued at 98, maturing in 5 years. Cash raised, and annual non-cash interest from the OID (straight-line)?`,
+o:[`$490 raised; $2 a year`,`$500 raised; $2 a year`,`$490 raised; $10 a year`,`$498 raised; $0.40 a year`],c:0,e:`Proceeds 500 × 0.98 = 490. The 10 discount is amortized over 5 years as extra interest, added back on the CFS.`},
+{s:3,h:1,r:"contra",q:`A company pays $10 of financing fees on a 5-year loan. How are they treated?`,
+o:[`Netted against the debt (a contra-liability) and amortized at $2 a year as non-cash interest`,`Expensed immediately as SG&A`,`Recorded as goodwill`,`Added to equity`],c:0,e:`Like OID, the fees spread over the loan's life.`},
+{s:3,h:1,r:"interco",q:`A company owns 40% of an affiliate that earns $50 and pays $20 in dividends. Under the equity method, what are the investor's income, cash received and change in the investment account?`,
+o:[`Income $20, cash $8, investment +$12`,`Income $8, cash $8, investment $0`,`Income $20, cash $20, investment +$20`,`Income $50, cash $20, investment +$30`],c:0,e:`Share of earnings 40% × 50 = 20. Share of dividends 40% × 20 = 8, which reduces the investment: +20 − 8 = +12.`},
+{s:3,h:1,r:"interco",q:`A parent owns 80% of a subsidiary that earns $50. How is that subsidiary's income shown in the consolidated income statement?`,
+o:[`All $50 included; $40 attributable to the parent, $10 to non-controlling interest`,`Only $40 is included`,`$50 added to revenue`,`Only dividends received`],c:0,e:`Consolidation includes 100%, then splits net income between parent and NCI.`},
+{s:3,h:1,r:"finlease",q:`Under US GAAP, how do the cash payments on a finance lease appear on the cash flow statement?`,
+o:[`The interest part in operations, the principal part in financing`,`All in operations`,`All in investing`,`All in financing`],c:0,e:`Like a loan. An operating lease's payments all sit in operations.`},
+{s:3,h:1,r:"oplease",q:`Two identical companies lease the same equipment. One's lease is classified as finance, the other's as operating (US GAAP). Which reports the higher EBITDA?`,
+o:[`The finance-lease company`,`The operating-lease company`,`They're identical`,`Neither has EBITDA`],c:0,e:`Finance lease cost is depreciation and interest, below EBITDA. Operating lease cost is one operating expense, above it.`},
+{s:3,h:1,r:"poc",q:`A $2,000 contract has estimated total costs of $1,500. Costs to date are $600. Under percentage of completion (cost-to-cost), what revenue and gross profit are recognized so far?`,
+o:[`Revenue $800, gross profit $200`,`Revenue $600, gross profit $0`,`Revenue $2,000, gross profit $500`,`Revenue $800, gross profit $500`],c:0,e:`600 ÷ 1,500 = 40% complete → revenue 800, cost 600, gross profit 200.`},
+{s:3,h:1,r:"gwimp",q:`A company that has made many acquisitions books large goodwill impairments three years in a row. The clearest conclusion is:`,
+o:[`It has likely overpaid for acquisitions or struggled to integrate them`,`Its cash flow has collapsed`,`It's committing fraud`,`Its tax rate is rising`],c:0,e:`Impairments are non-cash, but they show acquired businesses are worth less than was paid.`},
+{s:3,h:1,r:"restricted",q:`A company reports $100 of cash, $30 of which is restricted as a lender requirement. When judging liquidity, how much cash is actually available?`,
+o:[`$70`,`$100`,`$130`,`$30`],c:0,e:`Restricted cash can't be freely used, so many analysts exclude it from net debt and liquidity measures.`},
+{s:3,h:1,r:"secclass",q:`Identical $10 unrealized gains are held as trading securities by one company and as available-for-sale by another. What's different?`,
+o:[`Trading: net income +$10. Available-for-sale: OCI +$10, net income unchanged`,`Both show net income +$10`,`Neither records anything`,`Available-for-sale: net income +$10; trading: OCI`],c:0,e:`Same economics, different income statement result: one reason to read beyond net income.`},
+{s:3,h:1,r:"software",q:`A company capitalizes $40 of internal-use software development instead of expensing it. Effect on this year's statements?`,
+o:[`EBITDA and CFO higher by $40; CFI lower by $40`,`EBITDA lower; CFO higher`,`No effect on any line`,`CFO lower by $40; CFI unchanged`],c:0,e:`The spending moves from operating expense to investing, then gets amortized below EBITDA.`},
+{s:3,h:1,r:"circ",q:`A modeler wants to remove the circular reference caused by interest expense. A common fix is to:`,
+o:[`Calculate interest on the beginning-of-period debt balance instead of the average`,`Delete the revolver`,`Set the tax rate to zero`,`Use EBITDA instead of net income`],c:0,e:`Beginning balances don't depend on this period's cash flow, which breaks the loop.`},
+{s:3,h:1,r:"sharecount",q:`100 shares outstanding. The company issues $50 of stock and buys back $75, both at $25 a share. Ending shares?`,
+o:[`99`,`101`,`97`,`103`],c:0,e:`+2 issued, −3 repurchased = 99.`},
+{s:3,h:1,r:"impprice",q:`EPS grows from $2.00 to $2.50 and the stock keeps an 18x P/E. Implied share price change?`,
+o:[`From $36 to $45`,`From $18 to $22.50`,`From $36 to $40`,`No change`],c:0,e:`2 × 18 = 36 → 2.5 × 18 = 45: a 25% rise, matching EPS growth when the P/E is constant.`},
+{s:3,h:1,r:"pension",q:`In a defined benefit plan, pension expense is $30 but cash contributions are only $20. What happens on the balance sheet?`,
+o:[`The pension liability grows by $10`,`A pension asset of $10 is created`,`Nothing`,`Cash rises by $10`],c:0,e:`Under-funding builds a liability; contributing more than the expense would create a prepaid pension asset.`},
+{s:3,h:1,r:"etrex",q:`Which pair creates a deferred tax LIABILITY and a deferred tax ASSET, respectively?`,
+o:[`Accelerated tax depreciation; a net operating loss carryforward`,`A net operating loss; accelerated tax depreciation`,`Paying a dividend; issuing debt`,`Straight-line tax depreciation; an inventory purchase`],c:0,e:`DTL = taxes deferred to later. DTA = future tax savings.`},
+{s:3,h:1,r:"wd100",q:`$200 of inventory is written down. 30% tax, deductible. Which is right?`,
+o:[`Net income −$140, cash +$60, inventory −$200, retained earnings −$140`,`Net income −$200, cash $0, inventory −$200`,`Net income −$140, cash −$140, inventory −$200`,`Net income −$60, cash +$140, inventory −$200`],c:0,e:`After-tax hit 200 × 0.7 = 140; add back 200 non-cash → +60. Assets: cash +60, inventory −200 = −140 = retained earnings.`},
+{s:3,h:1,r:"trapped",q:`A company has $10B of cash, $7B of it held abroad and costly to bring home. What's the most realistic view of its usable cash?`,
+o:[`Closer to $3B, unless it accepts taxes or costs to move the rest`,`The full $10B with no cost`,`$7B`,`Zero`],c:0,e:`Trapped cash may carry repatriation costs, so analysts can haircut it when judging liquidity or paying for deals.`},
+{s:3,h:1,r:"issueeps",q:`A company issues $100 of new shares and uses the cash to repay 8% debt (25% tax), so net income rises by $6. When is this accretive to EPS?`,
+o:[`If the after-tax interest saved, as a share of the issue amount, exceeds the earnings yield`,`Always, since net income rises`,`Never, since share count rises`,`Only if the share price falls`],c:0,e:`New shares cost the earnings yield (EPS ÷ price) per dollar raised; the gain is 8% × 0.75 = 6% per dollar. If the stock's earnings yield is below 6%, it's accretive.`},
+{s:3,h:1,r:"piktoggle",q:`Why might a borrower with a PIK toggle choose to pay in kind for a year?`,
+o:[`To save cash during a tight period, at the cost of a bigger, compounding debt balance`,`Because PIK interest is cheaper`,`To reduce total debt`,`Because PIK isn't tax-deductible`],c:0,e:`It trades liquidity now for a bigger balance later; toggled PIK often carries a higher rate too.`},
+{s:3,h:1,r:"costexempt",q:`Which pair is accounted for differently?`,
+o:[`Marketable securities are marked to market; land stays at historical cost`,`Both are marked to market`,`Both stay at historical cost`,`Land is marked to market; securities stay at cost`],c:0,e:`Liquid, traded securities have reliable market prices; land and PP&E stay at cost (less impairments).`}
+);
+
 // 3-statement drills. Values are changes. ans keys:
 // ni, cfo, cfi, cff, cash, assets, liab, equity
 // steps: worked solution shown after checking.
@@ -1711,7 +1932,7 @@ function Quiz(){
   const c=BYID[m.r];
   app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Quiz</h1><span class="num muted">${QZ.i+1}/${QZ.items.length} · ${QZ.score} right</span></div>
    <div class="bar"><i class="m" style="width:${(QZ.i)/QZ.items.length*100}%"></i></div>
-   <div class="sheet" style="display:grid;gap:14px"><div class="eyebrow">${SECSHORT[m.s]}</div><h2 style="font-size:21px">${m.q}</h2><div class="opts" id="opts">${opts}</div></div>
+   <div class="sheet" style="display:grid;gap:14px"><div class="row between"><span class="eyebrow">${SECSHORT[m.s]}</span>${m.h?`<span class="pill p1">Hard</span>`:""}</div><h2 style="font-size:21px">${m.q}</h2><div class="opts" id="opts">${opts}</div></div>
    ${picked!=null?`<div class="sheet" style="display:grid;gap:10px"><div class="verdict ${picked===m.c?"ok":"no"}">${picked===m.c?"Correct.":"Not quite."}</div><div>${m.e}</div>
      ${c?`<details class="q-item"><summary><span class="qt small">Related card: ${c.q}</span></summary><div class="body">${answerHTML(c)}</div></details>`:""}
      <button class="btn wide" id="next">${QZ.i+1<QZ.items.length?"Next question":"See results"}</button></div>`:""}
@@ -1721,20 +1942,21 @@ function Quiz(){
   else $("#next").onclick=()=>{QZ.i++;if(QZ.i>=QZ.items.length)QZ.phase="done";Quiz();toTop();};
 }
 function QuizSetup(){
-  QZ=QZ||{deck:"all",n:10,misses:false,phase:"setup"};
-  const pool=MCQ.filter(m=>(QZ.deck==="all"||m.s==QZ.deck)&&(!QZ.misses||(S.mcq[m.ix]&&S.mcq[m.ix].miss)));
+  QZ=QZ||{deck:"all",n:10,misses:false,hard:false,phase:"setup"};
+  const pool=MCQ.filter(m=>(QZ.deck==="all"||m.s==QZ.deck)&&(!QZ.misses||(S.mcq[m.ix]&&S.mcq[m.ix].miss))&&(!QZ.hard||m.h));
+  const hardCount=MCQ.filter(m=>m.h&&(QZ.deck==="all"||m.s==QZ.deck)).length;
   const missCount=MCQ.filter(m=>S.mcq[m.ix]&&S.mcq[m.ix].miss).length;
   app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz</h1>
    <p class="muted" style="margin:0">Multiple choice with an explanation after every answer. ${MCQ.length} questions in the bank.</p>
    <div class="sheet" style="display:grid;gap:14px">
     <div><div class="label">Section</div><div class="chips" id="qd">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${QZ.deck==k}">${l}</button>`).join("")}</div></div>
     <div><div class="label">Length</div><div class="chips" id="qn">${[5,10,20].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${QZ.n===n}">${n}</button>`).join("")}</div></div>
-    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses}">Any</button><button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Only my misses (${missCount})</button></div></div>
+    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses&&!QZ.hard}">Any</button><button class="chip" data-v="2" aria-pressed="${QZ.hard}" ${hardCount?"":"disabled"}>Hard only (${hardCount})</button><button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Only my misses (${missCount})</button></div></div>
     <button class="btn wide" id="go" ${pool.length?"":"disabled"}>Start ${Math.min(QZ.n,pool.length)} questions</button>
    </div></section>`;
   $("#qd").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.deck=b.dataset.v==="all"?"all":+b.dataset.v;QuizSetup();};
   $("#qn").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.n=+b.dataset.v;QuizSetup();};
-  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QuizSetup();};
+  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QZ.hard=b.dataset.v==="2";QuizSetup();};
   $("#go").onclick=()=>{QZ.items=shuffle(pool).slice(0,QZ.n).map(m=>({ix:m.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
 }
 function QuizDone(){
