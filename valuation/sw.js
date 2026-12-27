@@ -1,10 +1,11 @@
 // Offline support for IB Valuation Trainer.
 // App files: network first (so updates arrive), cached copy when offline.
 // Fonts: cached after first load.
-const VERSION = "ibval-v3";
+const VERSION = "ibval-v4";
 const APP = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
+  // "reload" skips the browser's HTTP cache, so a new version never stores an old page.
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("ibval-") && k !== VERSION && k !== "ibval-fonts").map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -28,7 +29,8 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
     try {
-      const res = await Promise.race([fetch(req), timeout(4000)]);
+      // "no-cache" asks GitHub whether the file changed instead of reusing a copy for 10 minutes.
+      const res = await Promise.race([fetch(req.url, {cache: "no-cache", credentials: "same-origin"}), timeout(4000)]);
       if (res && res.ok) cache.put(req.mode === "navigate" ? "./index.html" : req, res.clone());
       return res;
     } catch (err) {
