@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IB Valuation Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IB Valuation">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f5ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<style>
+/* Ledger-paper study app: pale green columnar paper, ink-blue accent, red-pencil for misses.
+   Layout: one column, sticky masthead, bottom tab bar, cards with a red ledger margin line. */
+:root{
+  --paper:#f2f5ee; --sheet:#fbfcf8; --ink:#17242c; --muted:#5a6a66; --rule:#cdd9c8;
+  --accent:#0d5d57; --accent-ink:#ffffff; --red:#b3261e; --green:#2b6a39; --amber:#9a6200;
+  --soft:#e6ede2; --redsoft:#f7e4e1; --greensoft:#e1efe2;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1512; --sheet:#151d18; --ink:#e3ebe5; --muted:#93a39b; --rule:#2a3a31;
+    --accent:#7fd0c5; --accent-ink:#0c1a26; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
+    --soft:#1c2620; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1512; --sheet:#151d18; --ink:#e3ebe5; --muted:#93a39b; --rule:#2a3a31;
+  --accent:#7fd0c5; --accent-ink:#0c1a26; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
+  --soft:#1c2620; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column}
+#scroller{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;text-wrap:balance;margin:0}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* masthead */
+.mast{flex:none;background:var(--paper);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;
+  border-bottom:3px double var(--ink)}
+.mast-in{max-width:720px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.01em}
+.brand{white-space:nowrap}
+.sync{white-space:nowrap}
+@media (max-width:420px){.brand small{display:none}}
+.brand small{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.06em;margin-left:6px}
+.sync{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:2px 8px;background:var(--sheet)}
+.sync.cloud{color:var(--green);border-color:var(--green)}
+.sync.warn{color:var(--amber);border-color:var(--amber)}
+
+main{max-width:720px;margin:0 auto;padding:16px}
+.view{display:flex;flex-direction:column;gap:16px}
+
+/* tab bar */
+.tabs{flex:none;background:var(--sheet);border-top:1px solid var(--rule);
+  box-shadow:0 -6px 18px rgba(0,0,0,.06);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.tabs-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:560px;width:100%;gap:4px}
+.tab{background:none;border:0;padding:6px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:11.5px;color:var(--muted);cursor:pointer}
+.tab svg{width:22px;height:22px}
+.tab[aria-current="page"]{color:var(--accent);background:var(--soft);font-weight:600}
+
+/* generic */
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--rule);background:var(--sheet);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);
+  min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.plain{background:var(--soft);color:var(--ink)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.tiny{font-size:12.5px}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.p1{color:var(--red)} .p2{color:var(--accent)} .p3{color:var(--muted)}
+hr.dbl{border:0;border-top:3px double var(--rule);margin:4px 0}
+.label{font-size:13px;font-weight:600;color:var(--muted)}
+
+/* save panel */
+.savebox{display:grid;gap:12px;border-left:4px solid var(--green)}
+.savebox.warn{border-left-color:var(--amber)}
+.savebox textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);padding:10px;font-family:var(--mono);font-size:12px}
+.toast{font-size:14px;font-weight:600}
+/* home */
+.hero h1{font-size:30px;letter-spacing:-.015em}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:12px}
+.tile .v{font-family:var(--mono);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile .k{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .m{background:var(--green)} .bar .s{background:var(--accent);opacity:.55}
+.secrow{display:grid;gap:6px}
+.plan ol{margin:0;padding-left:0;list-style:none;display:grid;gap:10px;counter-reset:wk}
+.plan li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
+.plan .wk{font-family:var(--mono);font-size:12px;color:var(--muted);border-right:2px solid var(--rule);padding-top:2px}
+.plan b{font-weight:600}
+.tips{margin:0;padding-left:18px;display:grid;gap:6px}
+
+/* flashcard: ledger paper with red margin */
+.card{position:relative;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:18px 16px 18px 30px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--soft) 27px,var(--soft) 28px);
+  min-height:220px;display:flex;flex-direction:column;gap:12px}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:1.5px;background:var(--red);opacity:.45}
+.card .q{font-family:var(--display);font-size:23px;line-height:1.3;font-weight:600}
+.ans{display:flex;flex-direction:column;gap:12px}
+.ans .model{font-size:16px}
+.keys{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.keys li{padding-left:22px;position:relative}
+.keys li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.why{border-left:3px solid var(--accent);padding:6px 10px;background:var(--soft);border-radius:0 8px 8px 0;font-size:14.5px}
+.note{border-left:3px solid var(--amber);padding:6px 10px;background:var(--soft);border-radius:0 8px 8px 0;font-size:14.5px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rate button{border:1px solid var(--rule);background:var(--sheet);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:54px}
+.rate button b{font-size:14px}
+.rate button span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rate .again b{color:var(--red)} .rate .good b{color:var(--green)}
+.progress-line{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* browse */
+details.q-item{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:0}
+details.q-item summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+details.q-item summary::-webkit-details-marker{display:none}
+details.q-item summary .qt{flex:1;font-weight:500}
+details.q-item .body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet)}
+.grp-h{font-family:var(--display);font-size:20px;margin-top:6px}
+
+/* quiz */
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--rule);background:var(--sheet);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt .lt{font-family:var(--mono);font-weight:600;color:var(--muted);min-width:16px}
+.opt.right{border-color:var(--green);background:var(--greensoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.verdict{font-weight:700}
+.verdict.ok{color:var(--green)} .verdict.no{color:var(--red)}
+.score{font-family:var(--mono);font-size:44px;font-weight:600}
+
+/* drills */
+.drill-list{display:grid;gap:8px}
+.drill-btn{text-align:left;border:1px solid var(--rule);background:var(--sheet);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.stmt{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--sheet)}
+.stmt h3{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:8px 12px;background:var(--soft);color:var(--muted)}
+.fld{display:grid;grid-template-columns:1fr 40px 96px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--rule)}
+.fld:first-of-type{border-top:0}
+.fld label{font-size:15px}
+.fld.total label{font-weight:600}
+.fld.total{border-top:1px solid var(--ink)}
+.sgn{width:40px;height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);font-family:var(--mono);font-size:18px;font-weight:600;cursor:pointer}
+.sgn.neg{color:var(--red);border-color:var(--red)}
+.fld input{width:96px;height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);padding:0 10px;text-align:right;font-family:var(--mono);font-size:16px}
+.fld.ok input{border-color:var(--green);background:var(--greensoft)}
+.fld.bad input{border-color:var(--red);background:var(--redsoft)}
+.fix{grid-column:1/-1;font-family:var(--mono);font-size:12.5px;color:var(--red);text-align:right;margin-top:-4px}
+.checks{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px}
+.checks .ok{color:var(--green)} .checks .no{color:var(--amber)}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+
+/* mock */
+.timer{display:flex;align-items:center;gap:12px}
+.ring{width:64px;height:64px}
+.ring circle{fill:none;stroke-width:6}
+.ring .bg{stroke:var(--soft)} .ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.ring.late .fg{stroke:var(--red)}
+.tleft{font-family:var(--mono);font-size:22px;font-weight:600}
+.checklist{display:grid;gap:6px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);cursor:pointer}
+.checklist input{width:20px;height:20px;margin-top:2px;accent-color:var(--green)}
+
+@media (min-width:600px){
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .card .q{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.fade{animation:fade .25s ease-out}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-in">
+  <div class="brand">IB Valuation<small>RED BOOK · PP.44–71</small></div>
+  <button class="sync" id="sync" data-go="home" aria-label="Save status">saved on device</button>
+</div></header>
+<div id="scroller"><main id="app"></main></div>
+<nav class="tabs" aria-label="Sections"><div class="tabs-in" id="tabs"></div></nav>
+
+<script>
+// Section 1: Corporate Finance Theory (pp. 45-53)
+// p: 1 = core, 2 = common, 3 = good to know
+window.CARDS1 = [
+{id:"pv",s:1,p:1,t:"Time value of money",q:`What is present value, and how does it relate to valuing a company?`,
+a:`A dollar today is worth more than a dollar later, because today's dollar can be invested and earn a return. Present value converts a future cash flow into today's money by discounting it: PV = cash flow ÷ (1 + r)<sup>t</sup>. In an intrinsic valuation, a company is worth the sum of the present values of all the cash flows it will generate.`,
+k:[`Money today can earn a return → worth more`,`PV = CF ÷ (1 + r)^t`,`Company value = sum of PV of future cash flows`,`Higher risk → higher r → lower PV`]},
+
+{id:"eqv",s:1,p:1,t:"Equity value & EV",q:`What is equity value and how do you calculate it?`,
+a:`Equity value, often used interchangeably with market capitalization, is what the company is worth to its common shareholders. For a public company: latest share price × fully diluted shares outstanding.`,
+k:[`Value to common shareholders only`,`= Share price × diluted shares`,`≈ market cap`]},
+
+{id:"tsm",s:1,p:1,t:"Equity value & EV",q:`How do you calculate fully diluted shares outstanding?`,
+a:`With the treasury stock method. Take the in-the-money options and warrants (strike below the current share price) and assume they're exercised, which adds new shares. Then assume the company uses the cash it receives from the exercise to buy back shares at the current price. Diluted shares = basic shares + new shares from exercise − shares repurchased.`,
+k:[`Only in-the-money options/warrants`,`Assume exercise → new shares`,`Exercise proceeds buy back shares at current price`,`Diluted = basic + net new shares`],
+w:`Example: price $50, 10M options at $30. Proceeds $300M buy back 6M shares, so net dilution is 4M shares. The drills tab has this one.`},
+
+{id:"ev",s:1,p:1,t:"Equity value & EV",q:`What is enterprise value and how do you calculate it?`,
+a:`Enterprise value is the value of the company's core operations to all capital providers: common shareholders, preferred shareholders, lenders and minority (non-controlling) holders. Because it doesn't depend on how the company is financed, it's capital-structure neutral. EV = equity value + debt − cash + preferred stock + minority interest.`,
+k:[`Value of operations to all capital providers`,`Capital-structure neutral`,`EV = Equity + Debt − Cash + Preferred + Minority interest`]},
+
+{id:"ev2eq",s:1,p:1,t:"Equity value & EV",q:`How do you get from enterprise value to equity value?`,
+a:`Work the bridge backwards: start with enterprise value, subtract debt and other non-equity claims (preferred stock, minority interest), and add back cash and other non-operating assets. Equity value = EV − debt + cash − preferred − minority interest. Divide by diluted shares to get value per share.`,
+k:[`EV − debt − preferred − minority interest`,`+ cash and non-operating assets`,`÷ diluted shares → price per share`]},
+
+{id:"netdebt",s:1,p:1,t:"Equity value & EV",q:`What goes into net debt?`,
+a:`Net debt is interest-bearing debt minus cash. Debt includes short- and long-term loans, bonds and the revolver (and capitalized leases, if you treat them as debt). From that you subtract cash, cash equivalents and other non-operating assets like short-term investments. Net debt = total debt − cash & equivalents.`,
+k:[`All interest-bearing debt (loans, bonds, revolver)`,`Minus cash, equivalents, ST investments`,`Net debt = Debt − Cash`],
+n:`The PDF lists preferred stock and minority interest inside net debt, then adds them again in the EV formula. Keep them separate: net debt = debt − cash, then add preferred and minority interest as their own lines, so nothing is counted twice.`},
+
+{id:"addnd",s:1,p:2,t:"Equity value & EV",q:`Why do we add net debt (debt minus cash) to get enterprise value?`,
+a:`Enterprise value is what it would cost to own the whole business. A buyer of the equity also takes on the debt, so debt is added. Cash is subtracted because it's a non-operating asset that could be used to pay down that debt right away, so it effectively lowers the cost of buying the business.`,
+k:[`Buyer takes on the debt → add it`,`Cash isn't part of operations and can repay debt → subtract it`,`That's why leverage ratios often use net debt`]},
+
+{id:"evvseq",s:1,p:1,t:"Equity value & EV",q:`What is the difference between enterprise value and equity value?`,
+a:`Equity value belongs only to common shareholders: it's the residual after all other claims. Enterprise value covers everyone who funds the business (equity, debt, preferred, minority holders) and reflects only the operations, so it doesn't change with capital structure. Example: during COVID, Zoom's market cap briefly exceeded that of several big airlines combined. But the airlines carried far more debt, so comparing enterprise values gave a very different picture.`,
+k:[`Equity value = shareholders' residual claim`,`EV = all capital providers, operations only`,`EV is capital-structure neutral; equity value isn't`]},
+
+{id:"negnd",s:1,p:2,t:"Equity value & EV",q:`Can a company have negative net debt and an enterprise value lower than its equity value?`,
+a:`Yes. Negative net debt means it holds more cash than debt, as Apple and Microsoft have at times. Since EV = equity value + net debt, a negative net debt makes EV smaller than equity value. It makes sense once you remember EV values only the operations, and excess cash isn't part of operations.`,
+k:[`Yes: cash > debt`,`EV = Equity + Net debt → EV < Equity`,`Cash is a non-operating asset`]},
+
+{id:"negev",s:1,p:2,t:"Equity value & EV",q:`Can enterprise value be negative?`,
+a:`Yes, though it's rare. It happens when net cash (cash minus debt) is bigger than the market cap: the market values the operations at less than nothing, often because it expects the company to burn through its cash.`,
+k:[`Rare but possible`,`Net cash > equity value`,`Market expects cash burn or distrusts the business`]},
+
+{id:"debt250",s:1,p:1,t:"Equity value & EV",q:`A company raises $250 million of new debt. What happens to its enterprise value?`,
+a:`In theory, nothing. Debt goes up $250 million, but cash also goes up $250 million, so net debt and EV are unchanged: EV is capital-structure neutral. In practice, interest and fees reduce profits, and if the extra leverage raises the cost of capital, the valuation could fall.`,
+k:[`No change in theory`,`Debt +250 and cash +250 offset`,`In practice: interest/fees and higher risk can lower value`]},
+
+{id:"mi",s:1,p:1,t:"Equity value & EV",q:`Why do we add minority interest to get enterprise value?`,
+a:`If a company owns more than 50% but less than 100% of a subsidiary, US GAAP requires it to consolidate 100% of the subsidiary's revenue and EBITDA. Multiples like EV/EBITDA use those consolidated figures in the denominator. To match, the numerator has to include the value of the part the parent doesn't own: the minority (non-controlling) interest.`,
+k:[`>50% owned → 100% consolidated in financials`,`EBITDA includes all of the subsidiary`,`Add minority interest so numerator matches denominator`]},
+
+{id:"conv",s:1,p:2,t:"Equity value & EV",q:`How do convertible bonds and convertible preferred stock affect enterprise value?`,
+a:`It depends on whether they're in the money. If the share price is above the conversion price, assume they convert: count the new shares in the diluted share count (equity value) and don't also count them as debt. If they're out of the money, treat them like debt (or preferred) in the EV bridge.`,
+k:[`In the money → treat as shares (dilution)`,`Out of the money → treat as debt`,`Never count them twice`]},
+
+{id:"approaches",s:1,p:1,t:"Valuation methods",q:`What are the two main approaches to valuation?`,
+a:`<b>Intrinsic valuation</b> values a business on its own ability to generate cash flows. The DCF is the main example: value = present value of future free cash flows. <b>Relative valuation</b> values a business by comparing it to similar companies, applying their multiples (like EV/EBITDA or P/E). That's done with trading comps (current public market values) or transaction comps (prices paid in recent acquisitions).`,
+k:[`Intrinsic: DCF, based on own cash flows`,`Relative: multiples of comparable companies`,`Relative splits into trading comps and transaction comps`]},
+
+{id:"methods",s:1,p:1,t:"Valuation methods",q:`What are the most common valuation methods?`,
+a:`Five: <b>trading comps</b> (how the market values similar public companies), <b>transaction comps</b> (what buyers paid for similar companies), <b>DCF</b> (present value of projected cash flows), <b>LBO analysis</b> (the most a financial buyer could pay with heavy leverage and still hit its target return), and <b>liquidation analysis</b> (asset values in a worst-case wind-down, for distressed companies).`,
+k:[`Trading comps`,`Transaction comps`,`DCF`,`LBO analysis`,`Liquidation analysis`]},
+
+{id:"highest",s:1,p:1,t:"Valuation methods",q:`Which usually gives the highest valuation: DCF, trading comps or transaction comps?`,
+a:`Transaction comps, usually. Prices paid in acquisitions include a control premium, often 25–50% above the market price, so their multiples are higher than the trading multiples of the same companies or a standalone DCF.`,
+k:[`Transaction comps`,`Include a control premium (~25–50%)`]},
+
+{id:"variable",s:1,p:2,t:"Valuation methods",q:`Which valuation method has the most variable output?`,
+a:`The DCF, because it depends on long-term projections and discretionary assumptions (growth, margins, WACC, terminal value). Small changes to those inputs move the answer a lot. Comps are anchored to actual prices, so they vary less.`,
+k:[`DCF`,`Relies on forward projections and judgment`,`Very sensitive to WACC and terminal assumptions`]},
+
+{id:"dcfvcomps",s:1,p:1,t:"Valuation methods",q:`Compare a DCF with trading comps.`,
+a:`<b>DCF strengths:</b> based on the company's own fundamentals and independent of market mood; seen as the most rigorous approach. <b>DCF weaknesses:</b> very sensitive to assumptions, hard to forecast far out, and the terminal value is often around three-quarters of the value. <b>Comps strengths:</b> grounded in real, current market prices and quick to do. <b>Comps weaknesses:</b> few companies are truly comparable, the market can be wrong, and the assumptions are still there, just hidden inside the multiples.`,
+k:[`DCF: fundamental, independent of market; but assumption-sensitive`,`TV often ~75% of DCF value`,`Comps: market-based, quick; but few true peers`,`Comps = pricing, DCF = valuation`]},
+
+{id:"whichmethod",s:1,p:2,t:"Valuation methods",q:`How do you decide which valuation method to use?`,
+a:`Use several. Each method has blind spots, so bankers combine them into a valuation range (often shown as a "football field") and use each as a sanity check on the others. For example, comps provide a market check on a DCF, and for an acquisition, transaction comps show what a buyer would realistically have to pay.`,
+k:[`Use a combination → valuation range`,`Methods sanity-check each other`,`Choice depends on purpose (M&A, investing) and data available`]},
+
+{id:"relassume",s:1,p:2,t:"Valuation methods",q:`Is it true that relative valuation relies less on assumptions than a DCF?`,
+a:`Not really. Applying a peer multiple implicitly assumes things about future growth, returns and cost of capital, the same things a DCF makes you state explicitly. The difference is that with comps you borrow the market's assumptions and assume the market is roughly right.`,
+k:[`No`,`Multiples embed growth, returns and risk assumptions`,`Comps rely on the market's assumptions being right`]},
+
+{id:"fcf",s:1,p:1,t:"Free cash flow",q:`What does free cash flow represent?`,
+a:`Free cash flow is the cash a business generates after paying for what it needs to keep operating and investing, so it's available to pay back lenders and shareholders. The simplest version is cash from operations minus capex. Other investing and financing items are left out because they're discretionary management decisions.`,
+k:[`Cash left after running and reinvesting in the business`,`FCF = CFO − Capex`,`Excludes discretionary investing/financing items`]},
+
+{id:"acqfcf",s:1,p:3,t:"Free cash flow",q:`Why are acquisitions excluded from free cash flow?`,
+a:`FCF should reflect the recurring cash flows of the core business. Capex is required every year to keep operating; an acquisition is a one-off, discretionary decision. Including it would distort the normal cash flow.`,
+k:[`FCF = recurring, core cash flow`,`Capex recurs; acquisitions are one-off and optional`]},
+
+{id:"nonop",s:1,p:2,t:"Free cash flow",q:`Why exclude non-operating income and expenses in a valuation?`,
+a:`Both a DCF and comps aim to value the core operations. Investment income, dividends received or a gain on an asset sale aren't part of selling the company's goods and services, and they often don't recur. Stripping them out normalizes the figures, and in comps it keeps the comparison apples to apples.`,
+k:[`Value only core, recurring operations`,`E.g., investment income, asset-sale gains`,`Makes comps comparable`]},
+
+{id:"fcfy",s:1,p:2,t:"Free cash flow",q:`What is free cash flow yield, and how does it compare with dividend yield and P/E?`,
+a:`FCF yield = FCF per share ÷ share price. Like dividend yield, it measures cash return relative to the price, but it uses cash generated rather than cash actually paid out, which is more useful since many companies pay no dividend. Flip it over and you get price ÷ FCF per share, a cash-flow version of P/E. That compares price to real cash rather than accrual earnings, but cash flow can swing year to year with working capital.`,
+k:[`FCF yield = FCF per share ÷ share price`,`vs dividend yield: generated vs paid out`,`Inverse = price/FCF, a cash version of P/E`,`Cash flows can be volatile`]},
+
+{id:"capstruct",s:1,p:2,t:"Capital structure",q:`What is a company's capital structure?`,
+a:`The mix of debt and equity a company uses to fund its operations and growth. Each source has pros and cons. As companies mature and build a track record, they can usually borrow more cheaply, so leverage tends to rise with maturity. The optimal mix is the one that minimizes the cost of capital and maximizes firm value.`,
+k:[`Mix of debt and equity funding`,`Mature companies can borrow more, more cheaply`,`Optimal = minimizes WACC, maximizes value`]},
+
+{id:"debtvseq",s:1,p:1,t:"Capital structure",q:`Why would a company issue equity instead of debt, or the other way round?`,
+a:`<b>Equity:</b> no required payments, which gives flexibility, plus access to a wide investor base. But it dilutes owners, is the more expensive capital, and brings public scrutiny. <b>Debt:</b> cheaper, interest is tax-deductible, no dilution, and it imposes discipline on management. But it requires fixed interest and principal payments, adds default risk, and comes with covenants that restrict what management can do.`,
+k:[`Equity: flexible, no fixed payments; but dilutive and expensive`,`Debt: cheaper, tax shield, no dilution`,`Debt: fixed payments, default risk, covenants`]},
+
+{id:"buyback",s:1,p:2,t:"Capital structure",q:`What is a share buyback, and when does it make most sense?`,
+a:`The company uses cash to repurchase its own shares, in the open market or through a tender offer. It shows up as a financing outflow and as treasury stock. It makes most sense when management thinks the shares are undervalued: share count falls, EPS rises, and it signals confidence.`,
+k:[`Cash used to repurchase shares`,`CFF outflow; treasury stock on BS`,`Best when shares look undervalued`,`Raises EPS; signals confidence`]},
+
+{id:"buybackpx",s:1,p:2,t:"Capital structure",q:`How does a buyback affect the share price and the financial statements?`,
+a:`In theory the share price doesn't change: fewer shares, but equity value also falls by the cash paid out. In practice it depends on the signal. If the market was discounting a cash pile, the price can rise; if investors read it as "no better uses for the cash", it can fall. On the statements, a $100M buyback reduces cash by $100M and increases treasury stock (a contra-equity account) by $100M.`,
+k:[`Theory: price unchanged (fewer shares, less cash)`,`Practice: depends on the signal`,`Cash −100, treasury stock +100 (equity −100)`]},
+
+{id:"buyvsdiv",s:1,p:2,t:"Capital structure",q:`Why might a company prefer a buyback to a dividend?`,
+a:`Several reasons: dividends are taxed twice (at the company and again for shareholders); buybacks raise EPS; they offset dilution from stock-based compensation; they signal management thinks the shares are cheap; and they're flexible. A dividend, once started, is expected to continue, and cutting it is punished hard by the market.`,
+k:[`Avoids dividend double taxation`,`Raises EPS, offsets SBC dilution`,`Signals undervaluation`,`Flexible; dividend cuts are punished`]},
+
+{id:"debtdiv",s:1,p:2,t:"Capital structure",q:`A company with $100M net income and a 15x P/E borrows $200M at 5% to pay a one-time dividend. Is it a good idea?`,
+a:`Under simple assumptions it creates about $50M for shareholders. Interest is $10M, so net income falls to $90M (ignoring tax). At the same 15x P/E, equity value falls from $1,500M to $1,350M, a $150M drop. But shareholders receive $200M of cash, so they're $50M better off. The catch is the assumptions: more debt raises risk and the cost of equity, which would likely push the P/E down. Borrowing just to pay dividends isn't sustainable.`,
+k:[`Interest 200 × 5% = 10 → NI 90`,`Equity 15 × 90 = 1,350 (−150)`,`+200 cash to shareholders → net +50`,`Assumes P/E stays at 15x, which is unlikely with more leverage`]},
+
+{id:"divwhen",s:1,p:3,t:"Capital structure",q:`When does it make sense for a company to pay dividends?`,
+a:`Usually when it's mature and low-growth, with fewer profitable projects to invest in. A dividend signals confidence in long-term profitability and attracts income-focused investors.`,
+k:[`Mature, low growth`,`Few high-return projects`,`Signals stable profits`]},
+
+{id:"cagr",s:1,p:2,t:"Returns",q:`What is CAGR and how do you calculate it?`,
+a:`The compound annual growth rate is the steady yearly rate that would take a value from its starting level to its ending level. CAGR = (ending value ÷ beginning value)<sup>1/years</sup> − 1.`,
+k:[`Smoothed annual growth rate`,`(End ÷ Begin)^(1/t) − 1`]},
+
+{id:"cagrirr",s:1,p:2,t:"Returns",q:`What is the difference between CAGR and IRR?`,
+a:`CAGR uses only three inputs: start value, end value and number of years. IRR handles multiple cash flows in and out at different times; it's the discount rate that makes the NPV of all of them zero. CAGR is mostly used for historical growth (like revenue); IRR is used for investment decisions.`,
+k:[`CAGR: start, end, years only`,`IRR: handles many cash flows and timing`,`IRR = rate where NPV = 0`]},
+
+{id:"buyrent",s:1,p:3,t:"Returns",q:`How would you evaluate buying versus renting an apartment in New York?`,
+a:`Set a horizon (say 10 years) and compare the IRRs. <b>Buy:</b> down payment, then mortgage, taxes and maintenance (less tax deductions), then sale proceeds at the end, using historical price growth. <b>Rent:</b> rent with annual increases, and invest the down payment elsewhere, for example in stocks at a long-run 5–7%. Then compare, remembering they're not equally risky: owning is leveraged and less liquid, so if the IRRs were equal you'd lean toward renting.`,
+k:[`Fix a horizon; build both cash flow streams`,`Compare IRRs`,`Adjust for risk: owning is levered and illiquid`]},
+
+{id:"painting",s:1,p:3,t:"Valuation methods",q:`How would you value a painting?`,
+a:`It produces no cash flows, so you can't value it intrinsically. Its price is whatever someone will pay, so you'd look at comparable transactions: recent sale prices of similar works.`,
+k:[`No cash flows → no intrinsic value`,`Use comparable sales`]},
+
+{id:"sotp",s:1,p:2,t:"Valuation methods",q:`When would you use a sum-of-the-parts valuation?`,
+a:`When a company has several divisions in different industries with different risk and growth, like a conglomerate. You value each division separately, with its own peer group and discount rate, then add them up.`,
+k:[`Divisions with different risk/return`,`Value each separately (own comps, own WACC)`,`Add them up; e.g., conglomerates`]},
+
+{id:"private",s:1,p:2,t:"Valuation methods",q:`How does valuing a private company differ from valuing a public one?`,
+a:`The process is similar, but data is the big difference: private companies don't publish financials, and what you get is often less complete and reliable. There's no observable share price or beta, so you rely on peers. You also apply an illiquidity discount, typically about 10–30%, because the shares can't easily be sold.`,
+k:[`Less, and less reliable, data`,`No market price or beta → use peers`,`Apply illiquidity discount (~10–30%)`]},
+
+{id:"illiq",s:1,p:3,t:"Valuation methods",q:`What is an illiquidity discount?`,
+a:`A reduction in value because an investment can't be sold quickly. Public shares carry a premium for being easy to sell, so when you value a private company using public comps, you discount the result to remove that liquidity premium.`,
+k:[`Can't exit quickly → worth less`,`Public comps embed a liquidity premium`,`Apply discount to private company value`]}
+];
+
+// Section 2: Intrinsic Valuation / DCF (pp. 54-64)
+window.CARDS2 = [
+{id:"dcf",s:2,p:1,t:"DCF basics",q:`Walk me through a DCF.`,
+a:`In an unlevered DCF: <b>1.</b> Project unlevered free cash flows for 5–10 years. <b>2.</b> Calculate a terminal value for everything after that, with the perpetuity growth method or an exit multiple. <b>3.</b> Discount the projected cash flows and the terminal value back to today at the WACC; the sum is enterprise value. <b>4.</b> Bridge to equity value: subtract debt and other non-equity claims, add cash. <b>5.</b> Divide by diluted shares for a value per share, and compare to the current price. <b>6.</b> Run sensitivity tables on the key assumptions.`,
+k:[`Project UFCF 5–10 years`,`Terminal value (perpetuity growth or exit multiple)`,`Discount at WACC → enterprise value`,`EV → equity value → ÷ diluted shares`,`Sensitivity tables`],
+w:`This is the most-asked valuation question. Say the six steps in order in about a minute, then stop and let them dig in.`},
+
+{id:"discrate",s:2,p:1,t:"DCF basics",q:`Conceptually, what does the discount rate represent?`,
+a:`The return investors require for the risk they're taking: the minimum return they'd accept, based on other investments with similar risk. Riskier cash flows get a higher discount rate, which makes them worth less today.`,
+k:[`Required return for the risk`,`Opportunity cost vs similar-risk investments`,`Higher risk → higher rate → lower value`]},
+
+{id:"ufcf",s:2,p:1,t:"Free cash flow",q:`What is the difference between unlevered FCF (FCFF) and levered FCF (FCFE)?`,
+a:`<b>Unlevered FCF</b> is cash flow from operations before any payments to lenders, so it belongs to all capital providers. Start from EBIT, tax it to get NOPAT, add D&A, subtract the increase in NWC and capex: FCFF = EBIT × (1 − t) + D&A − ΔNWC − capex. <b>Levered FCF</b> is what's left for shareholders after interest and debt repayments: start from net income, add D&A, subtract ΔNWC and capex, then add new borrowing net of repayments.`,
+k:[`FCFF: to all capital providers, before interest`,`FCFF = EBIT(1−t) + D&A − ΔNWC − Capex`,`FCFE: to equity only, after interest and debt flows`,`FCFE starts from net income`]},
+
+{id:"ulvsl",s:2,p:1,t:"DCF basics",q:`What is the difference between an unlevered DCF and a levered DCF?`,
+a:`An <b>unlevered DCF</b> discounts unlevered FCF at the WACC and gives enterprise value; you then bridge to equity value. A <b>levered DCF</b> discounts levered FCF at the cost of equity and gives equity value directly. In theory they reach the same answer; in practice they rarely match exactly. The unlevered DCF is far more common.`,
+k:[`Unlevered: UFCF @ WACC → EV`,`Levered: LFCF @ cost of equity → equity value`,`Should match in theory; unlevered is standard`]},
+
+{id:"whichrate",s:2,p:2,t:"WACC",q:`Which discount rate do you use for unlevered FCF, and which for levered FCF?`,
+a:`WACC for unlevered FCF, because those cash flows go to both lenders and shareholders. Cost of equity for levered FCF, because those cash flows belong only to shareholders.`,
+k:[`Unlevered FCF → WACC`,`Levered FCF → cost of equity`,`Match the rate to who owns the cash flows`]},
+
+{id:"wacc",s:2,p:1,t:"WACC",q:`How do you calculate WACC?`,
+a:`WACC = (E ÷ (D + E)) × cost of equity + (D ÷ (D + E)) × cost of debt × (1 − tax rate). The weights use market values, not book values. The cost of debt is after tax because interest is tax-deductible. Think of WACC as the opportunity cost of investing in a business with this risk.`,
+k:[`Weighted average of cost of equity and after-tax cost of debt`,`Market-value weights`,`Rd × (1 − t) because interest is deductible`]},
+
+{id:"nodebt",s:2,p:2,t:"WACC",q:`If a company has no debt, what is its WACC?`,
+a:`It equals the cost of equity, since equity is the only source of capital.`,
+k:[`WACC = cost of equity`]},
+
+{id:"capm",s:2,p:1,t:"Cost of equity",q:`How do you calculate the cost of equity?`,
+a:`With CAPM: cost of equity = risk-free rate + beta × equity risk premium. It ties the stock's expected return to how sensitive it is to the overall market (usually the S&P 500).`,
+k:[`CAPM`,`Re = Rf + β × ERP`]},
+
+{id:"rf",s:2,p:2,t:"Cost of equity",q:`How do you choose the risk-free rate?`,
+a:`In theory, the yield on default-free government bonds matching the timing of each cash flow. In practice, for US companies, the current 10-year US Treasury yield is the standard proxy.`,
+k:[`Default-free government bond yield`,`In practice: 10-year US Treasury`]},
+
+{id:"lowrates",s:2,p:2,t:"Cost of equity",q:`How does a low-interest-rate environment affect DCF valuations?`,
+a:`It raises them, all else equal. A lower risk-free rate lowers the cost of equity, the cost of debt and therefore WACC, so future cash flows are discounted less. Analysts debate whether to "normalize" rates; Damodaran argues you should use today's actual rates and premiums.`,
+k:[`Lower Rf → lower WACC`,`Lower discount rate → higher DCF value`,`Debate on normalized rates; Damodaran: use current rates`]},
+
+{id:"erp",s:2,p:2,t:"Cost of equity",q:`What is the equity risk premium?`,
+a:`The extra return investors expect from stocks over risk-free bonds: ERP = expected market return − risk-free rate. Historically it's been roughly 4–6%.`,
+k:[`Extra return of equities over risk-free`,`ERP = Market return − Rf`,`Historically ~4–6%`]},
+
+{id:"beta",s:2,p:1,t:"Beta",q:`Explain beta.`,
+a:`Beta measures a stock's systematic risk: how much it moves with the market. Technically it's the covariance of the stock's returns with the market's, divided by the market's variance. A beta of 1.0 moves in line with the market; 2.0 means about twice the market's move (+20% if the market is +10%); below 1 is less sensitive; below 0 moves the opposite way.`,
+k:[`Measures market (systematic) risk`,`β = Cov(stock, market) ÷ Var(market)`,`β 1 = market; >1 more volatile; <1 less; <0 inverse`]},
+
+{id:"sysrisk",s:2,p:2,t:"Beta",q:`What is the difference between systematic and unsystematic risk?`,
+a:`<b>Systematic risk</b> (market risk) affects the whole market, like recessions or interest rates, and can't be diversified away; it's what beta measures and what investors get paid for. <b>Unsystematic risk</b> is specific to a company or industry and can be reduced by diversifying across companies, sectors and regions.`,
+k:[`Systematic = market-wide, can't diversify`,`Unsystematic = company-specific, diversifiable`,`Only systematic risk is priced (beta)`]},
+
+{id:"betaval",s:2,p:2,t:"Beta",q:`Does a higher beta mean a higher or lower valuation?`,
+a:`Lower, all else equal. Higher beta means more risk, so a higher cost of equity and WACC, which discounts the cash flows more heavily.`,
+k:[`Higher β → higher cost of equity`,`Higher discount rate → lower value`]},
+
+{id:"betasector",s:2,p:2,t:"Beta",q:`Which sectors have high betas, and which have low ones?`,
+a:`Ask: would people still buy this in a recession? <b>High beta (above 1):</b> cyclical industries like autos, semiconductors and construction, since people delay big purchases in downturns. <b>Low beta (below 1):</b> consumer staples (toiletries, everyday goods), healthcare and utilities, which people need regardless of the economy.`,
+k:[`Test: needed in a recession?`,`High: autos, semis, construction`,`Low: staples, healthcare, utilities`]},
+
+{id:"indbeta",s:2,p:2,t:"Beta",q:`What are the benefits of using an industry beta?`,
+a:`You take the betas of comparable companies, unlever them to remove the effect of each one's debt, average or take the median, then relever at the target's capital structure. This removes company-specific noise in any single regression, assumes the company's business risk converges to its peers', and lets you estimate a beta for private companies that have no stock price.`,
+k:[`Unlever peers' betas → median → relever at target D/E`,`Removes company-specific noise`,`Works for private companies`]},
+
+{id:"regbeta",s:2,p:3,t:"Beta",q:`What are the flaws of regression betas?`,
+a:`Three: they're backward-looking, since past correlation may not predict the future; they have large standard errors and depend on choices like which index and time period you use; and they reflect the company's average past leverage rather than its current or target capital structure.`,
+k:[`Backward-looking`,`Large standard error, sensitive to index/period`,`Reflect past leverage, not current`]},
+
+{id:"levbeta",s:2,p:2,t:"Beta",q:`How does leverage affect beta?`,
+a:`Debt adds financial risk on top of business risk. Unlevered (asset) beta reflects business risk only; levered (equity) beta reflects both. With no debt they're equal; with debt, levered beta is higher. More leverage → higher levered beta.`,
+k:[`Unlevered β = business risk only`,`Levered β = business + financial risk`,`Levered β ≥ unlevered β`]},
+
+{id:"betalev",s:2,p:3,t:"Beta",q:`What is the typical relationship between a company's beta and how much debt it uses?`,
+a:`Low-beta, mature, stable companies tend to use more debt, because lenders are comfortable lending cheaply against steady cash flows. High-beta companies are more volatile through the cycle, so they usually borrow less, and on worse terms.`,
+k:[`Low beta, stable → more (cheaper) debt`,`High beta → less debt, worse terms`]},
+
+{id:"unlever",s:2,p:1,t:"Beta",q:`What are the formulas to unlever and relever beta?`,
+a:`Unlever: β<sub>U</sub> = β<sub>L</sub> ÷ [1 + (1 − t) × D/E]. Relever: β<sub>L</sub> = β<sub>U</sub> × [1 + (1 − t) × D/E]. You unlever each peer at its own D/E, take the median, then relever at the target's D/E.`,
+k:[`βU = βL ÷ [1 + (1−t) D/E]`,`βL = βU × [1 + (1−t) D/E]`,`Unlever peers, relever at target`]},
+
+{id:"negbeta",s:2,p:3,t:"Beta",q:`Can an asset have a negative beta?`,
+a:`Yes. Gold is the classic example: when markets fall, investors flock to it as a safe haven and its price often rises, so it tends to move against the market.`,
+k:[`Yes`,`Gold: safe haven, moves against market`]},
+
+{id:"rd",s:2,p:2,t:"WACC",q:`How do you estimate the cost of debt?`,
+a:`Use the market yield on the company's debt, or on debt with similar risk. If the company has no traded debt, estimate a "synthetic" credit rating from its interest coverage ratio and add the matching default spread to the risk-free rate. Then tax-effect it for WACC.`,
+k:[`Yield on the company's (or similar-risk) debt`,`No traded debt → synthetic rating from interest coverage + default spread`,`Use after-tax in WACC`]},
+
+{id:"rdvsre",s:2,p:1,t:"WACC",q:`Which is higher, the cost of debt or the cost of equity? Why?`,
+a:`The cost of equity. Shareholders have no guaranteed payments and are paid last in a liquidation, so they demand a higher return. Debt also gets a tax benefit because interest is deductible, which lowers its after-tax cost further.`,
+k:[`Cost of equity is higher`,`Equity: no fixed payments, last in line`,`Debt also has the interest tax shield`],
+n:`The PDF leads with the tax shield as the reason. The bigger reason is risk and priority: lenders are paid first and contractually; the tax shield is a secondary effect.`},
+
+{id:"alldebt",s:2,p:2,t:"WACC",q:`If debt is cheaper than equity, why not fund the company entirely with debt?`,
+a:`Because debt gets more expensive as you add it. As leverage rises, default risk rises, so both lenders and shareholders demand more. At first WACC falls thanks to cheap, tax-deductible debt; past the optimal point, the cost of financial distress outweighs the tax benefit and WACC starts rising. More debt also brings tighter covenants.`,
+k:[`More debt → higher default risk → costlier debt and equity`,`WACC falls, then rises (U-shape)`,`Optimal mix minimizes WACC`,`Covenants restrict flexibility`]},
+
+{id:"waccirr",s:2,p:2,t:"WACC",q:`What is the difference between WACC and IRR?`,
+a:`IRR is the return a project or investment actually earns: the discount rate that makes its NPV zero. WACC is the minimum return capital providers require. A project is worth doing when its IRR exceeds the WACC.`,
+k:[`IRR = return the project earns (NPV = 0)`,`WACC = required return / hurdle`,`Invest if IRR > WACC`]},
+
+{id:"dvsg",s:2,p:2,t:"DCF basics",q:`Which has more impact on a DCF: the discount rate or the revenue growth rate?`,
+a:`The discount rate, usually. It affects every cash flow and especially the terminal value, which is most of the value. Both should be sensitized, but WACC typically moves the answer more than operating assumptions like sales growth.`,
+k:[`Discount rate`,`Affects every cash flow and the terminal value`]},
+
+{id:"tv",s:2,p:1,t:"Terminal value",q:`How do you calculate the terminal value?`,
+a:`Two ways. <b>Perpetuity growth (Gordon growth):</b> assume cash flows grow at a steady rate forever: TV = FCF<sub>final year</sub> × (1 + g) ÷ (WACC − g). <b>Exit multiple:</b> apply a multiple, usually EV/EBITDA based on comparable mature companies, to the final-year EBITDA.`,
+k:[`Perpetuity: TV = FCF × (1+g) ÷ (WACC − g)`,`Exit multiple: final EBITDA × EV/EBITDA`,`Then discount TV back to today`]},
+
+{id:"tvdisc",s:2,p:2,t:"Terminal value",q:`Why do you discount the terminal value back to today?`,
+a:`The terminal value is calculated as of the end of the forecast period (say year 5): it's what all later cash flows are worth at that point. Since the DCF values the company today, you discount it by the same factor as the final-year cash flow.`,
+k:[`TV is a value at the end of the forecast (e.g., year 5)`,`Discount it back like a year-5 cash flow`]},
+
+{id:"ltg",s:2,p:1,t:"Terminal value",q:`How do you pick the long-term growth rate in the perpetuity method?`,
+a:`It's the rate the company can sustain forever, so it should be modest: usually 1–3%, rarely above about 5%, often anchored to long-run GDP growth or inflation. It must be below the discount rate. Sanity check: could this company really grow at that rate for the next hundred years?`,
+k:[`Typically 1–3%`,`Anchored to GDP/inflation`,`Must be below WACC`,`"Could it grow at this rate for 100 years?"`]},
+
+{id:"tvcheck",s:2,p:2,t:"Terminal value",q:`How do you sanity-check a terminal value calculated with an exit multiple?`,
+a:`Back out the perpetuity growth rate it implies: implied g = (TV × WACC − FCF<sub>final</sub>) ÷ (TV + FCF<sub>final</sub>). If that growth rate is unrealistic (say 6%), the multiple is too high. The reverse works too: calculate the EV/EBITDA multiple implied by a perpetuity-method terminal value.`,
+k:[`Implied g = (TV × r − FCF) ÷ (TV + FCF)`,`Check it's a sensible long-run rate`,`Or: implied multiple = perpetuity TV ÷ final EBITDA`]},
+
+{id:"exitcrit",s:2,p:3,t:"Terminal value",q:`What's the argument against the exit multiple approach in a DCF?`,
+a:`A DCF is supposed to be intrinsic: based on cash flows, independent of the market. An exit multiple brings relative valuation back in through the back door. It's still widely used because multiples are easy to discuss and defend.`,
+k:[`Mixes relative valuation into an intrinsic method`,`Still popular because it's easy to justify`]},
+
+{id:"midyear",s:2,p:1,t:"DCF mechanics",q:`What is the mid-year convention and why use it?`,
+a:`A standard DCF discounts each year's cash flow as if it all arrived on the last day of the year. In reality cash comes in throughout the year. The mid-year convention discounts each cash flow by half a year less: year 5 uses 4.5 periods instead of 5. Since the cash arrives sooner, the valuation goes up slightly.`,
+k:[`Cash flows assumed at mid-year, not year-end`,`Year 5 discounted 4.5 periods`,`Raises the valuation slightly`]},
+
+{id:"midbad",s:2,p:3,t:"DCF mechanics",q:`When might the mid-year convention be inappropriate?`,
+a:`For highly seasonal businesses whose cash arrives mostly late in the year. A winter-clothing retailer like Canada Goose earns most of its sales in Q3–Q4, so assuming mid-year cash flows would overstate the value; year-end discounting fits better.`,
+k:[`Highly seasonal businesses`,`E.g., winter-clothing retailer (Canada Goose)`]},
+
+{id:"dcfdebt",s:2,p:2,t:"DCF mechanics",q:`How would raising more debt affect a DCF?`,
+a:`The unlevered free cash flows don't change, so in theory enterprise value barely moves. But debt changes the WACC: a little more cheap debt can lower it slightly, while a lot of debt raises default risk, the cost of debt and the cost of equity, which lowers the valuation.`,
+k:[`UFCF unchanged → EV roughly unchanged`,`Changes WACC through capital-structure weights`,`Heavy leverage raises costs → lower value`]},
+
+{id:"samelev",s:2,p:3,t:"DCF mechanics",q:`Two companies have the same total leverage, cash flows and margins. Do they have the same default risk?`,
+a:`Not necessarily. If one holds much more cash, it's safer, because that cash could repay debt. That's why lenders look at net debt/EBITDA as well as total debt/EBITDA. The cash-rich company has lower net leverage, lower default risk and a lower cost of debt.`,
+k:[`Not if one has more cash`,`Look at Net debt/EBITDA, not just Total debt/EBITDA`]},
+
+{id:"nodcf",s:2,p:2,t:"DCF basics",q:`When is a DCF not appropriate?`,
+a:`When you don't have reliable financial information to build projections; comps work with just a few data points. And when a company won't generate positive cash flow for the foreseeable future, so nearly all its value sits far out in the terminal value and the DCF becomes unreliable.`,
+k:[`No reliable financials`,`No positive cash flow for a long time`,`Value too dependent on distant years`]},
+
+{id:"startup",s:2,p:2,t:"DCF basics",q:`Why aren't DCFs used much for early-stage startups?`,
+a:`You can build one for a cash-burning startup if there's a credible path to positive cash flow. But startups may take 15+ years to reach stable growth, and their business model and market may still be unproven, so forecasting cash flows that far out is mostly guesswork. DCFs are most credible for mature companies with established positions.`,
+k:[`Possible only with a path to positive FCF`,`Stable growth may be 15+ years away`,`Forecasts too uncertain; DCF suits mature companies`]},
+
+{id:"tv80",s:2,p:2,t:"Terminal value",q:`80% of your DCF value comes from the terminal value. What should you do?`,
+a:`Check two things. First, the forecast period may be too short: extend it (5–10 years) until the company reaches steady, normalized growth. Second, the terminal assumptions may be too aggressive: check the growth rate or exit multiple and the implied cross-check. A large terminal share isn't unusual, but it should reflect stable growth.`,
+k:[`Lengthen the forecast until growth is stable`,`Check TV growth rate / multiple aren't aggressive`,`Cross-check implied g or implied multiple`]},
+
+{id:"options",s:2,p:2,t:"Share count",q:`How do you treat stock options in the share count?`,
+a:`Include in-the-money options using the treasury stock method: assume they're exercised and that the proceeds buy back shares at the current price. The standard convention counts vested (exercisable) options; some analysts include all in-the-money options, vested or not, to be conservative, since unvested ones will vest soon.`,
+k:[`In-the-money options via treasury stock method`,`Convention: vested options`,`Conservative: include unvested ITM too`]},
+
+{id:"rsu",s:2,p:3,t:"Share count",q:`How do you treat restricted stock in the share count?`,
+a:`Some analysts leave unvested restricted stock out. Increasingly it's included, on the logic that it will eventually vest, so counting it is more conservative.`,
+k:[`Increasingly included`,`It will vest → more conservative to count`]},
+
+{id:"convpref",s:2,p:2,t:"Share count",q:`How do you treat convertible preferred stock in the share count?`,
+a:`If converting is worth more than the preferred's liquidation value, assume it converts and add the resulting shares. Example: 10 million preferred shares, each worth $50 or convertible into one common share; with the stock at $60, conversion wins, so add 10 million shares. Then remove the preferred from the EV bridge so it isn't counted twice.`,
+k:[`Convert if share price > conversion/liquidation value`,`Add the converted shares`,`Remove preferred from the EV bridge`]},
+
+{id:"convbond",s:2,p:2,t:"Share count",q:`How do you treat convertible bonds in the share count?`,
+a:`If the share price is above the conversion price, assume conversion: add the new shares and remove the bond from debt. Example: a $500M bond convertible into 10 million shares has a $50 conversion price; with the stock at $60, add 10 million shares and take $500M out of debt.`,
+k:[`In the money if share price > conversion price`,`Add new shares`,`Remove the bond from debt`]},
+
+{id:"leases",s:2,p:3,t:"DCF mechanics",q:`How should operating leases be treated in a DCF?`,
+a:`Be consistent. Under current US GAAP (ASC 842, since 2019) lease obligations sit on the balance sheet. If leases are significant (retailers, airlines), you can treat them like debt: remove rent from the free cash flows and include the lease liability in net debt, with matching EBITDA (EBITDAR) in any multiples. Or leave rent in the cash flows and keep leases out of net debt. Don't mix the two.`,
+k:[`Significant leases (retail, airlines) behave like debt`,`Option: exclude rent from FCF, add lease liability to net debt`,`Whatever you choose, be consistent`],
+n:`The PDF says operating-lease accounting was "eliminated" in 2019. Not quite: ASC 842 moved operating leases onto the balance sheet but still lets companies classify them as operating leases.`},
+
+{id:"taxrate",s:2,p:2,t:"DCF mechanics",q:`Should you forecast with the effective or the marginal tax rate?`,
+a:`Start near the effective rate, then move to the marginal rate. The effective rate is often lower because of deferrals and credits (which create deferred tax assets and liabilities), but those unwind over time. Use recent effective rates (past 3–5 years) for the near-term forecast and converge to the marginal rate by the terminal period, since that's the rate paid forever.`,
+k:[`Near term: historical effective rate`,`Long run / terminal: marginal rate`,`Deferrals (DTAs/DTLs) unwind over time`]},
+
+{id:"lowtax",s:2,p:3,t:"DCF mechanics",q:`How does a lower tax rate affect a DCF valuation?`,
+a:`Effects pull both ways. Higher free cash flow (less tax) raises value. But a smaller interest tax shield raises the after-tax cost of debt, and a higher relevered beta raises the cost of equity, so WACC goes up. Which effect wins depends on the company; you'd run it through the model.`,
+k:[`More FCF → higher value`,`Smaller tax shield → higher after-tax Rd`,`Higher relevered β → higher Re and WACC`,`Net effect depends; model it`]},
+
+{id:"ddm",s:2,p:2,t:"DCF basics",q:`How is a dividend discount model different from a DCF?`,
+a:`A DDM values the company as the present value of its future dividends, discounted at the cost of equity, with a terminal value often based on P/E. It gives equity value directly, like a levered DCF. An unlevered DCF values all free cash flow at the WACC and gives enterprise value.`,
+k:[`DDM: PV of dividends @ cost of equity`,`Gives equity value directly`,`DCF: PV of FCF; unlevered DCF gives EV`]},
+
+{id:"ddmflaw",s:2,p:3,t:"DCF basics",q:`What are the main drawbacks of the dividend discount model?`,
+a:`It's very sensitive to payout, growth and required return assumptions. It breaks for high-growth companies, since growth above the required return makes the formula meaningless. Most companies pay little or no dividend, and it ignores buybacks, now a major way of returning cash. And dividends don't always reflect real performance.`,
+k:[`Sensitive to payout/growth/required return`,`Fails when g > r (high growth)`,`Many pay no dividends; ignores buybacks`,`Best for mature, steady dividend payers (e.g., utilities, banks)`]}
+];
+
+// Section 3: Relative Valuation / Multiples (pp. 65-71)
+window.CARDS3 = [
+{id:"multiples",s:3,p:1,t:"Multiples basics",q:`Why do we use valuation multiples?`,
+a:`A multiple expresses a company's value relative to a metric, like EV ÷ EBITDA, so companies of different sizes can be compared on a per-unit basis. That's the basis of relative valuation. A multiple only means something if you understand the company's drivers and its industry.`,
+k:[`Value ÷ financial metric`,`Standardizes value so different-sized companies compare`,`Needs industry context to interpret`]},
+
+{id:"numerator",s:3,p:1,t:"Multiples basics",q:`How do you choose the right numerator for a multiple?`,
+a:`Match the investor groups in the numerator and denominator. Enterprise value goes with metrics before interest that belong to all capital providers: revenue, EBITDA, EBIT, unlevered FCF. Equity value (or share price) goes with metrics after interest that belong only to shareholders: net income, EPS, levered FCF.`,
+k:[`EV ↔ revenue, EBITDA, EBIT, UFCF`,`Equity value ↔ net income, EPS, levered FCF`,`Numerator and denominator must match stakeholders`]},
+
+{id:"spread",s:3,p:1,t:"Comps process",q:`Walk me through spreading comps.`,
+a:`First ask whether they mean trading or transaction comps; the steps overlap. <b>1. Pick the peer group:</b> similar public companies (trading) or recent acquisitions of similar companies (transaction). <b>2. Research:</b> industry trends and what drives valuations. <b>3. Input and scrub financials:</b> remove non-recurring items, adjust for accounting differences, and calendarize to the same year-end. <b>4. Calculate multiples:</b> LTM and NTM, with min, 25th percentile, median, mean, 75th percentile and max; understand or remove outliers. <b>5. Apply to the target:</b> usually the median multiple × the target's metric, then justify where in the range it should sit.`,
+k:[`Trading or transaction? Ask first`,`Peer group → research → scrub/calendarize`,`Multiples: LTM & NTM, median, quartiles`,`Apply median to target; justify the range`]},
+
+{id:"peers",s:3,p:2,t:"Comps process",q:`What do you look for when building a peer group?`,
+a:`Two profiles. <b>Operational:</b> industry, business model, products, end markets and customers, distribution channels, market position, life-cycle stage, cyclicality and seasonality. <b>Financial:</b> size (EV, equity value), margins, historical and projected growth, credit profile (leverage, coverage), and returns (ROIC, ROE, ROA). Start with operations, then check the financials.`,
+k:[`Operational: industry, products, customers, channels, cyclicality`,`Financial: size, margins, growth, leverage, returns`,`Operational fit first`]},
+
+{id:"includetgt",s:3,p:3,t:"Comps process",q:`Should the target company be included in its own peer group?`,
+a:`Most practitioners leave it out, because it would pull the multiple toward the target's current valuation, which is what you're testing. There's a counter-argument: if you believe the market is right on average but mispriced on individual stocks, including it is consistent with that logic.`,
+k:[`Usually excluded: avoids circularity`,`Counter-argument: market right on average`]},
+
+{id:"tcpro",s:3,p:2,t:"Trading comps",q:`What are the main advantages of trading comps?`,
+a:`The data is easy to get from public filings. You need only a few data points (revenue, EBITDA, net income) rather than a full model. And the valuation is current, reflecting today's market sentiment and prices.`,
+k:[`Public data, easy to collect`,`Needs few data points`,`Reflects current market prices`]},
+
+{id:"tccon",s:3,p:2,t:"Trading comps",q:`What are the main disadvantages of trading comps?`,
+a:`True pure-play peers are rare, especially for differentiated companies. Explaining valuation gaps between peers takes judgment and is never perfectly apples to apples. Markets can be emotional or irrational. And thinly traded, lightly covered stocks may not reflect fundamental value.`,
+k:[`Few truly comparable companies`,`Gaps are hard to explain`,`Market can be wrong or emotional`,`Illiquid stocks distort`]},
+
+{id:"txdata",s:3,p:3,t:"Transaction comps",q:`Where do you get the data for transaction comps?`,
+a:`Deal announcement press releases, merger agreements and proxy filings for the terms; the target's 10-Ks and 10-Qs for historical financials; and research reports and data providers like Bloomberg, Capital IQ or FactSet for share prices and estimates.`,
+k:[`Press releases, merger agreement, proxy`,`Target's filings`,`Bloomberg / CapIQ / FactSet`]},
+
+{id:"txtell",s:3,p:2,t:"Transaction comps",q:`What do transaction comps tell you that trading comps can't?`,
+a:`The control premium buyers have actually paid, which sets expectations in a negotiation. They also show whether there are real buyers in the market and whether a deal strategy has worked before. A DCF and trading comps might suggest a value, but without buyers a seller won't achieve it.`,
+k:[`Control premiums actually paid`,`Proof that buyers exist`,`Precedent for the deal strategy`]},
+
+{id:"ctrlprem",s:3,p:1,t:"Transaction comps",q:`Why does an acquirer pay a control premium?`,
+a:`To persuade existing shareholders to sell. Nobody gives up their shares without a reason, and an acquirer can't realistically get control without offering a meaningful premium over the current price. In return, the buyer gets control of the company's strategy and cash flows.`,
+k:[`Incentive for shareholders to sell`,`Needed to gain control`,`Buyer gets control of strategy and cash flows`]},
+
+{id:"premdrivers",s:3,p:2,t:"Transaction comps",q:`What else can push a control premium higher?`,
+a:`Competition among bidders; synergies the buyer is confident it can capture; scarcity of the asset (no comparable alternatives, so strategic buyers stretch); the buyer believing the target is undervalued; and mismanagement, where the buyer expects to replace management and unlock value.`,
+k:[`Competitive process`,`Synergies`,`Scarce strategic asset`,`Target undervalued or mismanaged`]},
+
+{id:"txhard",s:3,p:2,t:"Transaction comps",q:`Why are transaction comps usually harder than trading comps?`,
+a:`There may be few relevant deals, or they may be old and done in very different markets; generally only the last few years are useful. Every deal has its own context: strategic vs financial buyer, form of consideration, how competitive the process was. And data is patchy, especially for private targets, where even the price may not be disclosed.`,
+k:[`Few or outdated deals`,`Each deal's context differs`,`Patchy data, esp. private targets`]},
+
+{id:"txqs",s:3,p:3,t:"Transaction comps",q:`What would you ask about each deal when building transaction comps?`,
+a:`What was the rationale for buyer and seller? Strategic or financial buyer? How competitive was it: auction or negotiated sale? What were market conditions at the time? Hostile or friendly? What was the consideration: cash or stock? And for cyclical industries, did it close near the top or bottom of the cycle?`,
+k:[`Rationale; strategic vs financial`,`Auction vs negotiated; competitiveness`,`Market conditions; hostile vs friendly`,`Cash vs stock; point in cycle`]},
+
+{id:"ltmfwd",s:3,p:2,t:"Multiples basics",q:`What are the trade-offs between LTM and forward multiples?`,
+a:`<b>LTM</b> (last twelve months) uses actual results, which is valuable when forecasts are unreliable, but historical numbers can be distorted by one-off items that you need to scrub out. <b>Forward</b> multiples reflect future potential, which is what buyers pay for, but depend on estimates. In practice both are shown side by side.`,
+k:[`LTM: actual results; scrub one-offs`,`Forward: reflects future, relies on estimates`,`Show both`]},
+
+{id:"samepe",s:3,p:3,t:"Multiples basics",q:`Two companies have identical growth and cost of capital. Why might they trade at different P/E multiples?`,
+a:`Return on invested capital: a company that earns more on each dollar it reinvests is worth more for the same growth. They might also be in different industries or regions, be mispriced, or calculate EPS differently because of one-off items or accounting choices.`,
+k:[`Different ROIC`,`Different industries/geographies`,`Mispricing or inconsistent EPS`]},
+
+{id:"levevebitda",s:3,p:1,t:"Multiples basics",q:`Should two identical companies with different leverage trade at different EV/EBITDA multiples?`,
+a:`They should be roughly the same. Both EV and EBITDA are independent of capital structure. They won't be exactly equal, because leverage affects the cost of capital and therefore value a little.`,
+k:[`Roughly the same`,`EV and EBITDA are capital-structure neutral`,`Small differences via cost of capital`]},
+
+{id:"levpe",s:3,p:1,t:"Multiples basics",q:`Should two identical companies with different leverage trade at different P/E multiples?`,
+a:`Yes, they can differ a lot. More debt means more interest, so EPS falls. What happens to the share price depends on how the debt is used: if the money just sits there, the price and P/E fall; if it's invested in growth, the P/E can rise. Debt also makes the equity riskier, which tends to lower the P/E.`,
+k:[`Yes`,`More interest → lower EPS`,`Effect on price depends on use of the debt`,`Riskier equity → typically lower P/E`]},
+
+{id:"popular",s:3,p:2,t:"Multiples basics",q:`Which multiples are most common, and which are used for specific industries?`,
+a:`EV/EBITDA is the most common, followed by EV/EBIT and P/E. Industry-specific ones include P/B for banks and financial institutions, EV/revenue for unprofitable companies, and (EBITDA − capex)-based multiples for capital-intensive industries like manufacturing or cable.`,
+k:[`EV/EBITDA most common`,`Then EV/EBIT, P/E`,`P/B: banks; EV/Revenue: unprofitable; EBITDA−Capex: capital-intensive`]},
+
+{id:"evlist",s:3,p:2,t:"Multiples basics",q:`List common enterprise value and equity value multiples.`,
+a:`<b>Enterprise value multiples:</b> EV/Revenue, EV/EBITDA, EV/EBIT. <b>Equity value multiples:</b> P/E, P/B (price to book), price to levered free cash flow.`,
+k:[`EV: EV/Revenue, EV/EBITDA, EV/EBIT`,`Equity: P/E, P/B, P/levered FCF`]},
+
+{id:"evni",s:3,p:1,t:"Multiples basics",q:`Why is EV ÷ net income the wrong multiple?`,
+a:`It mismatches the investor groups. Enterprise value is the value to all capital providers, lenders included. Net income is what's left after paying interest to lenders, so it belongs only to shareholders. Use EV with EBITDA or EBIT, and equity value with net income.`,
+k:[`EV = all capital providers`,`Net income = after interest, equity only`,`Mismatch → use P/E or EV/EBITDA`]},
+
+{id:"highmult",s:3,p:2,t:"Multiples basics",q:`Why might one company trade at a higher multiple than another?`,
+a:`Better fundamentals: faster expected growth, higher return on invested capital, lower cost of capital and stronger, steadier cash flow. Investors pay more for companies with better growth and efficient capital allocation.`,
+k:[`Higher growth`,`Higher ROIC`,`Lower WACC / risk`,`Stronger cash flow`]},
+
+{id:"pe",s:3,p:1,t:"P/E",q:`What does the P/E ratio mean, intuitively?`,
+a:`How much investors are willing to pay for each dollar of the company's earnings. P/E = share price ÷ EPS, or equally market cap ÷ net income. Comparing it with peers helps judge whether a stock looks cheap or expensive.`,
+k:[`Price paid per $1 of earnings`,`= Price ÷ EPS = Market cap ÷ Net income`]},
+
+{id:"overval",s:3,p:2,t:"P/E",q:`A company trades at 12.5x EBITDA. Is it overvalued?`,
+a:`It depends on the industry and the peer group. 12.5x would be around the median for software, but very high for oil and gas. Know which sectors typically trade at premium multiples (software, healthcare) and why, such as growth, margins and recurring revenue.`,
+k:[`Depends on sector and peers`,`Software: normal; oil & gas: rich`,`Know sector multiple ranges and why`]},
+
+{id:"highpe",s:3,p:2,t:"P/E",q:`What does a high P/E relative to peers suggest?`,
+a:`Either the market expects faster earnings growth, or the stock may be overvalued, or current earnings are temporarily low (a younger company, or heavy investment depressing profits). P/E comparisons work best for mature companies with similar capital structures.`,
+k:[`Expected growth`,`Or overvaluation`,`Or temporarily depressed earnings`,`Best for mature peers with similar leverage`]},
+
+{id:"epsdrop",s:3,p:3,t:"P/E",q:`EPS fell from $2.00 to $1.00 over four years while the share price stayed at $10. What happened to the P/E, and how would you interpret it?`,
+a:`P/E doubled, from 5x to 10x. A big EPS drop with an unchanged price is odd, since you'd expect the price to fall. A likely explanation is more shares rather than worse performance: the company issued stock to raise capital or to pay for an acquisition. The stable price suggests the market liked how the new capital was used.`,
+k:[`P/E: 10 ÷ 2 = 5x → 10 ÷ 1 = 10x`,`Likely share issuance (capital raise or stock deal)`,`Stable price = market approves of the use`]},
+
+{id:"peg",s:3,p:2,t:"P/E",q:`When is the PEG ratio useful?`,
+a:`PEG = P/E ÷ expected growth rate (in %). It adjusts P/E for growth so you can compare companies growing at different rates. Rule of thumb: about 1 is fair, below 1 cheap, above 1 expensive. Growth can be trailing (historical) or, more commonly, forward (consensus 1–3 year estimates).`,
+k:[`PEG = P/E ÷ growth (%)`,`~1 fair, <1 cheap, >1 expensive`,`Forward growth more common`]},
+
+{id:"pb",s:3,p:2,t:"P/E",q:`When would you use the price-to-book ratio?`,
+a:`When book value captures most of a company's real value, such as banks and other financial institutions, whose assets and liabilities are largely financial and regularly marked close to market value.`,
+k:[`Book value ≈ real value`,`Banks, financial institutions`]},
+
+{id:"revmult",s:3,p:2,t:"Multiples basics",q:`When would you use a revenue multiple instead of EBITDA?`,
+a:`When EBITDA is negative or tiny, so the EBITDA multiple is meaningless: typically early-stage or high-growth unprofitable companies. EV/revenue is then the main option.`,
+k:[`Negative or tiny EBITDA`,`Unprofitable / early-stage companies`]},
+
+{id:"prerev",s:3,p:3,t:"Multiples basics",q:`How would you value a pre-revenue internet company?`,
+a:`With user and engagement metrics instead of financials: subscribers, monthly or daily active users, traffic. For example EV/MAU or EV/DAU compared with similar companies.`,
+k:[`Use engagement metrics`,`EV/DAU, EV/MAU, EV/subscriber`]},
+
+{id:"calendar",s:3,p:3,t:"Comps process",q:`Why do you calendarize financials in comps?`,
+a:`Peers often have different fiscal year-ends. Calendarizing adjusts everyone to the same period, usually a December year-end, so seasonality and timing differences don't distort the comparison.`,
+k:[`Align different fiscal year-ends`,`Usually to December`,`Avoids seasonal/timing distortion`]},
+
+{id:"whycomps",s:3,p:3,t:"Comps process",q:`If the market price matters most for a public company, why do comps at all? Why not just use its market cap?`,
+a:`Because the market is efficient on average but can misprice individual stocks. Investors overreact and get emotional. Comps help spot when a company is priced out of line with similar companies, which is the opportunity.`,
+k:[`Market efficient on average, not stock by stock`,`Comps reveal mispricing`]},
+
+{id:"median",s:3,p:2,t:"Comps process",q:`Why use the peer group's median multiple rather than the mean?`,
+a:`The median isn't distorted by outliers, which become more likely as the peer group grows. The mean can be fine for a small, tight peer group (say under five) with no outliers.`,
+k:[`Median ignores outliers`,`Mean OK for small, clean peer sets`]}
+];
+
+// Multiple choice. c = index of correct option (options are shuffled in the app). r = related flashcard id.
+window.MCQ = [
+// ---- Section 1: Theory
+{s:1,r:"pv",q:`At a 10% discount rate, what is $110 received one year from now worth today?`,
+o:[`$100`,`$99`,`$110`,`$121`],c:0,e:`PV = 110 ÷ 1.10 = 100.`},
+{s:1,r:"eqv",q:`Equity value for a public company is calculated as:`,
+o:[`Share price × diluted shares outstanding`,`Share price × basic shares outstanding`,`Enterprise value + net debt`,`Book value of equity`],c:0,e:`Use diluted shares so in-the-money options and convertibles are counted.`},
+{s:1,r:"tsm",q:`Under the treasury stock method, what happens to the cash received when options are exercised?`,
+o:[`It's assumed to buy back shares at the current share price`,`It's added to cash in the EV bridge`,`It's paid out as a dividend`,`It's ignored`],c:0,e:`Proceeds repurchase shares, which reduces the net dilution.`},
+{s:1,r:"tsm",q:`Share price $50; 10M options with a $30 strike. How many net new shares under the treasury stock method?`,
+o:[`4M`,`10M`,`6M`,`0`],c:0,e:`Proceeds = 10M × $30 = $300M → buys back 300 ÷ 50 = 6M shares. Net = 10 − 6 = 4M.`},
+{s:1,r:"ev",q:`Which formula is correct for enterprise value?`,
+o:[`Equity value + debt − cash + preferred + minority interest`,`Equity value − debt + cash`,`Equity value + cash − debt − preferred`,`Market cap + total liabilities`],c:0,e:`Add the other claims on the business and subtract cash, a non-operating asset.`},
+{s:1,r:"ev",q:`Equity value $1,000M, debt $400M, cash $150M, preferred $50M, minority interest $30M. Enterprise value?`,
+o:[`$1,330M`,`$1,630M`,`$1,250M`,`$1,180M`],c:0,e:`1,000 + 400 − 150 + 50 + 30 = 1,330.`},
+{s:1,r:"addnd",q:`Why is cash subtracted when calculating enterprise value?`,
+o:[`It's a non-operating asset that could repay debt, effectively lowering the cost of buying the business`,`Cash is a liability`,`Cash is already counted in EBITDA`,`GAAP requires it`],c:0,e:`EV values the operations; excess cash isn't part of them.`},
+{s:1,r:"debt250",q:`A company borrows $250M and keeps the cash on its balance sheet. What happens to its EV?`,
+o:[`Essentially unchanged`,`Up $250M`,`Down $250M`,`Up $500M`],c:0,e:`Debt +250 and cash +250 cancel out in net debt.`},
+{s:1,r:"negnd",q:`A company with lots of cash and little debt will have:`,
+o:[`Enterprise value below equity value`,`Enterprise value above equity value`,`Enterprise value equal to equity value`,`Negative equity value`],c:0,e:`Negative net debt makes EV = equity + net debt smaller than equity value.`},
+{s:1,r:"mi",q:`Why is minority interest added in the EV bridge?`,
+o:[`The parent consolidates 100% of the subsidiary's EBITDA, so EV must include the part it doesn't own`,`Minority interest is a type of debt`,`It's required by the treasury stock method`,`It adds back cash held by subsidiaries`],c:0,e:`It keeps the numerator (EV) consistent with consolidated EBITDA in the denominator.`},
+{s:1,r:"conv",q:`An out-of-the-money convertible bond should be treated as:`,
+o:[`Debt in the EV bridge`,`New shares in the diluted count`,`Both debt and shares`,`Equity`],c:0,e:`It won't convert, so it's a debt claim. If it were in the money, you'd count shares instead.`},
+{s:1,r:"highest",q:`Which method usually gives the highest valuation?`,
+o:[`Transaction comps`,`Trading comps`,`DCF`,`Liquidation analysis`],c:0,e:`Acquisition prices include a control premium.`},
+{s:1,r:"variable",q:`Which valuation method's output varies most with its assumptions?`,
+o:[`DCF`,`Trading comps`,`Transaction comps`,`Market capitalization`],c:0,e:`Long-term projections, WACC and terminal value all involve judgment.`},
+{s:1,r:"methods",q:`Which analysis estimates the maximum price a financial sponsor could pay using heavy leverage?`,
+o:[`LBO analysis`,`Trading comps`,`Liquidation analysis`,`Sum of the parts`],c:0,e:`An LBO backs into the price that still achieves the sponsor's target IRR.`},
+{s:1,r:"relassume",q:`Which statement about comps is most accurate?`,
+o:[`Comps make assumptions implicitly, borrowing them from the market`,`Comps make no assumptions`,`Comps are always more accurate than a DCF`,`Comps ignore growth`],c:0,e:`A multiple embeds expectations about growth, risk and returns.`},
+{s:1,r:"fcf",q:`The simplest definition of free cash flow is:`,
+o:[`Cash from operations − capex`,`Net income + D&A`,`EBITDA − interest`,`Cash from operations + cash from investing`],c:0,e:`Operating cash flow minus the reinvestment needed to keep operating.`},
+{s:1,r:"fcfy",q:`FCF is $50M, there are 25M shares and the price is $40. FCF yield?`,
+o:[`5%`,`2%`,`8%`,`12.5%`],c:0,e:`FCF per share = 50 ÷ 25 = $2. Yield = 2 ÷ 40 = 5%.`},
+{s:1,r:"debtvseq",q:`Which is an advantage of debt over equity?`,
+o:[`Interest is tax-deductible and owners aren't diluted`,`No required payments`,`No covenants`,`Lower default risk`],c:0,e:`Debt is cheaper and non-dilutive, but brings fixed payments and covenants.`},
+{s:1,r:"buybackpx",q:`A company repurchases $100M of shares. Which is true?`,
+o:[`Cash −$100M; treasury stock reduces equity by $100M`,`Cash −$100M; net income −$100M`,`Debt −$100M; equity +$100M`,`No balance sheet change`],c:0,e:`It's a financing outflow and a contra-equity entry; no income statement effect.`},
+{s:1,r:"buyvsdiv",q:`Which is NOT a common reason to prefer buybacks over dividends?`,
+o:[`Buybacks are tax-deductible for the company`,`Dividends are taxed twice`,`Buybacks offset dilution from stock comp`,`Dividend cuts are punished by the market`],c:0,e:`Neither buybacks nor dividends are deductible for the company.`},
+{s:1,r:"debtdiv",q:`Net income $100M, P/E 15x. The company borrows $200M at 5% to pay a dividend (ignore tax; P/E unchanged). Net effect for shareholders?`,
+o:[`+$50M`,`−$150M`,`+$200M`,`$0`],c:0,e:`NI → 90, equity value 15 × 90 = 1,350 (−150), plus 200 cash received = +50.`},
+{s:1,r:"cagr",q:`Revenue grows from $100M to $146.4M over 4 years. CAGR?`,
+o:[`10%`,`11.6%`,`9%`,`46.4%`],c:0,e:`(146.4 ÷ 100)^(1/4) − 1 = 10%. Simple averaging (46.4 ÷ 4) overstates it.`},
+{s:1,r:"cagrirr",q:`What can IRR handle that CAGR can't?`,
+o:[`Multiple cash flows in and out at different times`,`A beginning and ending value`,`A number of years`,`Annualizing a return`],c:0,e:`CAGR uses only start, end and time; IRR is the rate that sets NPV of all flows to zero.`},
+{s:1,r:"sotp",q:`Sum-of-the-parts is most useful for:`,
+o:[`A conglomerate with unrelated divisions`,`A single-product startup`,`A pre-revenue company`,`A company with no debt`],c:0,e:`Each division gets its own peers and discount rate.`},
+{s:1,r:"private",q:`When valuing a private company with public comps, you typically:`,
+o:[`Apply an illiquidity discount (~10–30%)`,`Add a liquidity premium`,`Use its own regression beta`,`Ignore its debt`],c:0,e:`Public shares carry a premium for being easy to sell.`},
+
+// ---- Section 2: DCF
+{s:2,r:"dcf",q:`In an unlevered DCF, discounting free cash flows and terminal value at WACC gives you:`,
+o:[`Enterprise value`,`Equity value`,`Share price`,`Net income`],c:0,e:`Then bridge to equity value and divide by diluted shares.`},
+{s:2,r:"ufcf",q:`Which is the correct unlevered free cash flow formula?`,
+o:[`EBIT × (1 − t) + D&A − increase in NWC − capex`,`Net income + D&A − capex`,`EBITDA − interest − taxes`,`EBIT + D&A + increase in NWC − capex`],c:0,e:`Start from EBIT so the cash flow is before payments to lenders.`},
+{s:2,r:"ufcf",q:`EBIT $200, tax 25%, D&A $40, NWC increases $10, capex $50. Unlevered FCF?`,
+o:[`$130`,`$150`,`$180`,`$110`],c:0,e:`NOPAT 150 + 40 − 10 − 50 = 130.`},
+{s:2,r:"whichrate",q:`Levered free cash flows should be discounted at:`,
+o:[`The cost of equity`,`WACC`,`The cost of debt`,`The risk-free rate`],c:0,e:`They belong only to shareholders.`},
+{s:2,r:"wacc",q:`Equity $600, debt $400, cost of equity 10%, pre-tax cost of debt 6%, tax 25%. WACC?`,
+o:[`7.8%`,`8.4%`,`8.0%`,`6.9%`],c:0,e:`0.6 × 10% + 0.4 × 6% × 0.75 = 6.0% + 1.8% = 7.8%.`},
+{s:2,r:"wacc",q:`Why is the cost of debt multiplied by (1 − tax rate) in WACC?`,
+o:[`Interest is tax-deductible`,`Debt is riskier than equity`,`Lenders pay tax on interest`,`To convert book to market value`],c:0,e:`The tax shield lowers the effective cost of debt.`},
+{s:2,r:"capm",q:`Risk-free rate 4%, beta 1.2, equity risk premium 5%. Cost of equity?`,
+o:[`10%`,`9.2%`,`6.0%`,`10.8%`],c:0,e:`4% + 1.2 × 5% = 10%.`},
+{s:2,r:"rf",q:`The usual proxy for the risk-free rate for a US company is:`,
+o:[`The 10-year US Treasury yield`,`The 3-month T-bill`,`The Fed funds rate`,`The company's cost of debt`],c:0,e:`Long maturity, liquid and default-free.`},
+{s:2,r:"lowrates",q:`If interest rates fall, all else equal, DCF valuations:`,
+o:[`Rise`,`Fall`,`Don't change`,`Become negative`],c:0,e:`Lower rates → lower WACC → higher present values.`},
+{s:2,r:"beta",q:`A stock with a beta of 2.0 would be expected to do what if the market rises 10%?`,
+o:[`Rise about 20%`,`Rise about 10%`,`Rise about 5%`,`Fall about 20%`],c:0,e:`Beta measures sensitivity to market moves.`},
+{s:2,r:"betasector",q:`Which industry would you expect to have the lowest beta?`,
+o:[`Utilities`,`Semiconductors`,`Automakers`,`Homebuilders`],c:0,e:`Essential services are needed regardless of the economy.`},
+{s:2,r:"sysrisk",q:`Which risk can be reduced by diversification?`,
+o:[`Unsystematic (company-specific) risk`,`Systematic (market) risk`,`Interest rate risk`,`Recession risk`],c:0,e:`Only systematic risk remains in a diversified portfolio, which is what beta captures.`},
+{s:2,r:"levbeta",q:`Adding debt to a company's capital structure makes its levered beta:`,
+o:[`Higher`,`Lower`,`Unchanged`,`Equal to zero`],c:0,e:`Debt adds financial risk for shareholders.`},
+{s:2,r:"unlever",q:`Levered beta 1.5, D/E 0.5, tax rate 20%. Unlevered beta (approximately)?`,
+o:[`1.07`,`1.25`,`1.00`,`2.10`],c:0,e:`1.5 ÷ [1 + 0.8 × 0.5] = 1.5 ÷ 1.4 ≈ 1.07.`},
+{s:2,r:"indbeta",q:`To get a beta for a private company, you would:`,
+o:[`Unlever peers' betas, take the median, relever at the target's D/E`,`Use a beta of 1.0`,`Use its cost of debt`,`Regress its revenue on the S&P 500`],c:0,e:`The industry beta approach.`},
+{s:2,r:"rdvsre",q:`The main reason the cost of equity is higher than the cost of debt is:`,
+o:[`Shareholders have no guaranteed payments and are paid last`,`Equity is tax-deductible`,`Debt has no risk`,`Equity is issued less often`],c:0,e:`Risk and priority come first; the interest tax shield adds to the gap.`},
+{s:2,r:"alldebt",q:`As a company adds more and more debt, its WACC typically:`,
+o:[`Falls at first, then rises`,`Falls steadily forever`,`Rises steadily`,`Stays the same`],c:0,e:`Cheap, tax-deductible debt helps until distress costs take over.`},
+{s:2,r:"waccirr",q:`A project should usually be pursued if:`,
+o:[`Its IRR exceeds the WACC`,`Its WACC exceeds the IRR`,`Its IRR is positive`,`Its NPV is negative`],c:0,e:`It must earn more than capital costs.`},
+{s:2,r:"tv",q:`Final-year FCF $100, growth 2%, WACC 8%. Terminal value (perpetuity growth)?`,
+o:[`$1,700`,`$1,667`,`$1,250`,`$5,100`],c:0,e:`100 × 1.02 ÷ (0.08 − 0.02) = 102 ÷ 0.06 = 1,700.`},
+{s:2,r:"ltg",q:`A reasonable perpetual growth rate for a mature company is about:`,
+o:[`1–3%`,`8–10%`,`15%`,`Equal to its WACC`],c:0,e:`It must be sustainable forever and below the discount rate.`},
+{s:2,r:"tvcheck",q:`How do you sanity-check a terminal value from an exit multiple?`,
+o:[`Back out the implied perpetuity growth rate`,`Compare it with book value`,`Use the mid-year convention`,`Multiply it by beta`],c:0,e:`If the implied growth looks unrealistic, the multiple is too high.`},
+{s:2,r:"midyear",q:`With the mid-year convention, the year-5 cash flow is discounted for how many periods?`,
+o:[`4.5`,`5`,`5.5`,`2.5`],c:0,e:`Cash is assumed to arrive mid-year, half a period earlier.`},
+{s:2,r:"midyear",q:`Switching to the mid-year convention makes the valuation:`,
+o:[`Slightly higher`,`Slightly lower`,`Unchanged`,`Much lower`],c:0,e:`Cash flows are received sooner, so they're discounted less.`},
+{s:2,r:"tv80",q:`Your terminal value is 80% of the DCF value. A sensible first step is to:`,
+o:[`Extend the forecast until growth stabilizes and check terminal assumptions`,`Raise the WACC until it's 50%`,`Remove the terminal value`,`Switch to the cost of debt`],c:0,e:`The final forecast year should reflect normalized, steady growth.`},
+{s:2,r:"nodcf",q:`When is a DCF least appropriate?`,
+o:[`When the company won't generate positive cash flow for many years`,`For a mature consumer company`,`When you have full financial statements`,`For a utility`],c:0,e:`Most value would sit in a distant, uncertain terminal value.`},
+{s:2,r:"convbond",q:`Stock at $60. A $500M bond converts into 10M shares. How do you treat it?`,
+o:[`Add 10M shares and remove $500M from debt`,`Keep $500M as debt only`,`Add 10M shares and keep the debt`,`Ignore it`],c:0,e:`The $50 conversion price is below $60, so it's in the money. Count shares, not debt; never both.`},
+{s:2,r:"taxrate",q:`For the terminal period of a DCF, the tax rate should be close to:`,
+o:[`The marginal tax rate`,`Zero`,`The lowest historical effective rate`,`The cost of debt`],c:0,e:`Deferrals unwind over time, so long-run taxes approach the marginal rate.`},
+{s:2,r:"ddm",q:`A dividend discount model discounts dividends at the cost of equity and gives:`,
+o:[`Equity value directly`,`Enterprise value directly`,`WACC`,`EBITDA`],c:0,e:`Like a levered DCF.`},
+
+// ---- Section 3: Multiples
+{s:3,r:"numerator",q:`Which pairing is consistent?`,
+o:[`EV / EBITDA`,`EV / Net income`,`Equity value / EBIT`,`Share price / Revenue per share`],c:0,e:`EV goes with pre-interest metrics; equity value with post-interest metrics.`},
+{s:3,r:"evni",q:`Why is EV ÷ net income a mismatch?`,
+o:[`EV is for all capital providers; net income is after interest, for equity only`,`Net income is non-cash`,`EV excludes debt`,`It double counts taxes`],c:0,e:`Match investor groups in numerator and denominator.`},
+{s:3,r:"levevebitda",q:`Two identical companies, one with much more debt. Their EV/EBITDA multiples should be:`,
+o:[`Roughly the same`,`Very different`,`Higher for the levered one by its debt ratio`,`Zero for the unlevered one`],c:0,e:`Both EV and EBITDA are capital-structure neutral.`},
+{s:3,r:"levpe",q:`Same two companies. Their P/E multiples:`,
+o:[`Can differ significantly`,`Must be identical`,`Are always higher for the levered one`,`Are undefined`],c:0,e:`Interest lowers EPS, and leverage changes equity risk.`},
+{s:3,r:"spread",q:`When applying comps to a target, which statistic is most commonly used?`,
+o:[`The peer group median`,`The peer group maximum`,`The target's own multiple`,`The peer group minimum`],c:0,e:`The median limits the impact of outliers.`},
+{s:3,r:"median",q:`The mean multiple might be acceptable when:`,
+o:[`The peer group is small with no outliers`,`The peer group has big outliers`,`There are 50 peers`,`Never`],c:0,e:`With few clean peers, mean and median are similar.`},
+{s:3,r:"calendar",q:`Calendarization in comps means:`,
+o:[`Aligning peers' financials to the same fiscal year-end`,`Using only the latest quarter`,`Removing seasonal businesses`,`Adjusting for inflation`],c:0,e:`Usually to December year-ends.`},
+{s:3,r:"ctrlprem",q:`Why do acquirers pay control premiums?`,
+o:[`To persuade shareholders to sell and gain control`,`Because GAAP requires them`,`To reduce taxes`,`To lower the cost of debt`],c:0,e:`Shareholders need an incentive to give up their shares.`},
+{s:3,r:"premdrivers",q:`Which factor would most likely INCREASE a control premium?`,
+o:[`Several competing bidders`,`A single uninterested buyer`,`No synergies`,`An overvalued target`],c:0,e:`Competition drives the price up.`},
+{s:3,r:"txhard",q:`A key limitation of transaction comps is:`,
+o:[`Few recent, relevant deals and patchy data`,`They ignore control premiums`,`They require a DCF`,`They only use LTM data`],c:0,e:`Deals are rare, contexts differ and private-deal data is limited.`},
+{s:3,r:"ltmfwd",q:`A key drawback of LTM multiples is:`,
+o:[`Historical results can include one-off items that distort them`,`They're based on estimates`,`They can't be calculated for public companies`,`They ignore revenue`],c:0,e:`Scrub non-recurring items to get a clean multiple.`},
+{s:3,r:"pe",q:`Share price $30, EPS $2. P/E?`,
+o:[`15x`,`60x`,`6.7x`,`32x`],c:0,e:`30 ÷ 2 = 15x.`},
+{s:3,r:"peg",q:`P/E 15x, expected EPS growth 10%. PEG ratio?`,
+o:[`1.5`,`0.67`,`150`,`25`],c:0,e:`15 ÷ 10 = 1.5. Above 1 suggests expensive for its growth.`},
+{s:3,r:"epsdrop",q:`EPS fell from $2 to $1 while the price stayed at $10. The P/E went from:`,
+o:[`5x to 10x`,`10x to 5x`,`20x to 10x`,`5x to 5x`],c:0,e:`10 ÷ 2 = 5x; 10 ÷ 1 = 10x. Likely more shares were issued.`},
+{s:3,r:"pb",q:`P/B is most commonly used to value:`,
+o:[`Banks`,`Software companies`,`Pre-revenue startups`,`Airlines`],c:0,e:`Their book values are close to market value.`},
+{s:3,r:"revmult",q:`For a fast-growing company with negative EBITDA, the most useful multiple is:`,
+o:[`EV/Revenue`,`EV/EBITDA`,`P/E`,`P/B`],c:0,e:`EBITDA and earnings multiples are meaningless when negative.`},
+{s:3,r:"prerev",q:`A pre-revenue app could be valued on:`,
+o:[`EV per monthly active user`,`P/E`,`EV/EBITDA`,`Dividend yield`],c:0,e:`Use engagement metrics when there are no financials.`},
+{s:3,r:"popular",q:`Which is the most widely used valuation multiple?`,
+o:[`EV/EBITDA`,`P/B`,`EV/Revenue`,`PEG`],c:0,e:`Followed by EV/EBIT and P/E.`},
+{s:3,r:"overval",q:`A company trades at 12.5x EBITDA. The best answer to "is it overvalued?" is:`,
+o:[`It depends on its sector and peers`,`Yes, anything above 10x is overvalued`,`No, anything below 15x is cheap`,`Only a DCF can tell`],c:0,e:`12.5x is ordinary for software but rich for oil and gas.`}
+];
+
+// Valuation math drills. Each field: k key, l label, d decimals shown (tolerance follows decimals).
+// ans holds the answers; steps is the worked solution; f is the key formula (shown as a hint).
+window.DRILLS = [
+{id:"v-pv",lvl:1,title:`Present value of one cash flow`,
+setup:`You'll receive $110 one year from now. The discount rate is 10%.`,
+f:`PV = CF ÷ (1 + r)^t`,
+fields:[{k:"pv",l:"Present value ($)",d:0}],ans:{pv:100},
+steps:[`PV = 110 ÷ 1.10 = $100.`]},
+
+{id:"v-eq",lvl:1,title:`Equity value`,
+setup:`Share price is $20. There are 100M basic shares and no options or convertibles.`,
+f:`Equity value = Share price × diluted shares`,
+fields:[{k:"eq",l:"Equity value ($M)",d:0}],ans:{eq:2000},
+steps:[`With no dilutive securities, diluted = basic = 100M.`,`Equity value = $20 × 100M = $2,000M.`]},
+
+{id:"v-ev",lvl:1,title:`Equity value → enterprise value`,
+setup:`Equity value $1,000M. Debt $400M, cash $150M, preferred stock $50M, minority interest $30M.`,
+f:`EV = Equity + Debt − Cash + Preferred + Minority interest`,
+fields:[{k:"nd",l:"Net debt ($M)",d:0},{k:"ev",l:"Enterprise value ($M)",d:0}],ans:{nd:250,ev:1330},
+steps:[`Net debt = 400 − 150 = $250M.`,`EV = 1,000 + 250 + 50 + 30 = $1,330M.`]},
+
+{id:"v-negev",lvl:1,title:`A cash-rich company`,
+setup:`Market cap $300M. Cash $500M, debt $100M. No preferred or minority interest.`,
+f:`EV = Equity + Debt − Cash`,
+fields:[{k:"nd",l:"Net debt ($M)",d:0},{k:"ev",l:"Enterprise value ($M)",d:0}],ans:{nd:-400,ev:-100},
+steps:[`Net debt = 100 − 500 = −$400M (net cash). Use the ± button for negatives.`,`EV = 300 − 400 = −$100M. The market values the operations below zero.`]},
+
+{id:"v-capm",lvl:1,title:`Cost of equity (CAPM)`,
+setup:`Risk-free rate 4%. Beta 1.2. Equity risk premium 5%.`,
+f:`Re = Rf + β × ERP`,
+fields:[{k:"re",l:"Cost of equity (%)",d:1}],ans:{re:10},
+steps:[`Re = 4% + 1.2 × 5% = 4% + 6% = 10%.`]},
+
+{id:"v-cagr",lvl:1,title:`CAGR`,
+setup:`Revenue grew from $100M to $146.41M over 4 years.`,
+f:`CAGR = (End ÷ Begin)^(1/years) − 1`,
+fields:[{k:"cagr",l:"CAGR (%)",d:1}],ans:{cagr:10},
+steps:[`146.41 ÷ 100 = 1.4641.`,`1.4641^(1/4) = 1.10 → CAGR = 10%.`,`Don't just divide 46.4% by 4; that ignores compounding.`]},
+
+{id:"v-pe",lvl:1,title:`P/E and PEG`,
+setup:`Share price $30. EPS $2. Expected EPS growth 10% a year.`,
+f:`P/E = Price ÷ EPS; PEG = P/E ÷ growth (%)`,
+fields:[{k:"pe",l:"P/E (x)",d:1},{k:"peg",l:"PEG",d:2}],ans:{pe:15,peg:1.5},
+steps:[`P/E = 30 ÷ 2 = 15.0x.`,`PEG = 15 ÷ 10 = 1.50 (above 1 suggests expensive for its growth).`]},
+
+{id:"v-tsm",lvl:2,title:`Diluted shares (treasury stock method)`,
+setup:`Share price $50. 100M basic shares. 10M options with a $30 strike, all in the money.`,
+f:`Net new shares = options − (options × strike ÷ price)`,
+fields:[{k:"buy",l:"Shares repurchased (M)",d:1},{k:"net",l:"Net new shares (M)",d:1},{k:"dil",l:"Diluted shares (M)",d:1},{k:"eq",l:"Equity value ($M)",d:0}],
+ans:{buy:6,net:4,dil:104,eq:5200},
+steps:[`Exercise proceeds = 10M × $30 = $300M.`,`Shares repurchased = $300M ÷ $50 = 6M.`,`Net new shares = 10 − 6 = 4M → diluted = 104M.`,`Equity value = 104M × $50 = $5,200M.`]},
+
+{id:"v-ev2eq",lvl:2,title:`Enterprise value → share price`,
+setup:`Your DCF gives an enterprise value of $2,000M. Debt $600M, cash $100M, minority interest $50M. 50M diluted shares.`,
+f:`Equity = EV − Debt + Cash − Minority interest`,
+fields:[{k:"eq",l:"Equity value ($M)",d:0},{k:"px",l:"Value per share ($)",d:2}],ans:{eq:1450,px:29},
+steps:[`Equity value = 2,000 − 600 + 100 − 50 = $1,450M.`,`Per share = 1,450 ÷ 50 = $29.00.`]},
+
+{id:"v-wacc",lvl:2,title:`WACC`,
+setup:`Market value of equity $600M, debt $400M. Cost of equity 10%. Pre-tax cost of debt 6%. Tax rate 25%.`,
+f:`WACC = E/(D+E) × Re + D/(D+E) × Rd × (1 − t)`,
+fields:[{k:"rd",l:"After-tax cost of debt (%)",d:1},{k:"wacc",l:"WACC (%)",d:1}],ans:{rd:4.5,wacc:7.8},
+steps:[`After-tax Rd = 6% × (1 − 25%) = 4.5%.`,`Weights: equity 600/1,000 = 60%, debt 40%.`,`WACC = 0.6 × 10% + 0.4 × 4.5% = 6.0% + 1.8% = 7.8%.`]},
+
+{id:"v-fcff",lvl:2,title:`Unlevered free cash flow`,
+setup:`EBIT $200M. Tax rate 25%. D&A $40M. Net working capital increases by $10M. Capex $50M.`,
+f:`UFCF = EBIT × (1 − t) + D&A − ΔNWC − Capex`,
+fields:[{k:"nopat",l:"NOPAT ($M)",d:0},{k:"fcf",l:"Unlevered FCF ($M)",d:0}],ans:{nopat:150,fcf:130},
+steps:[`NOPAT = 200 × (1 − 0.25) = $150M.`,`UFCF = 150 + 40 − 10 − 50 = $130M.`]},
+
+{id:"v-fcfy",lvl:2,title:`FCF yield`,
+setup:`Free cash flow $50M. 25M shares. Share price $40.`,
+f:`FCF yield = FCF per share ÷ price`,
+fields:[{k:"fps",l:"FCF per share ($)",d:2},{k:"y",l:"FCF yield (%)",d:1}],ans:{fps:2,y:5},
+steps:[`FCF per share = 50 ÷ 25 = $2.00.`,`Yield = 2 ÷ 40 = 5.0%. Inverted, that's 20x price/FCF.`]},
+
+{id:"v-comps",lvl:2,title:`Value from trading comps`,
+setup:`Target EBITDA $80M. Peer median EV/EBITDA 9.0x. Target net debt $120M. 30M diluted shares.`,
+f:`EV = multiple × EBITDA; Equity = EV − net debt`,
+fields:[{k:"ev",l:"Implied EV ($M)",d:0},{k:"eq",l:"Implied equity value ($M)",d:0},{k:"px",l:"Implied price per share ($)",d:2}],ans:{ev:720,eq:600,px:20},
+steps:[`EV = 9.0 × 80 = $720M.`,`Equity = 720 − 120 = $600M.`,`Per share = 600 ÷ 30 = $20.00.`]},
+
+{id:"v-div",lvl:2,title:`Debt-funded dividend`,
+setup:`Net income $100M, P/E 15x. The company borrows $200M at 5% and pays it all out as a dividend. Ignore taxes and assume the P/E stays 15x.`,
+f:`New equity value = P/E × new net income`,
+fields:[{k:"ni",l:"New net income ($M)",d:0},{k:"eq",l:"New equity value ($M)",d:0},{k:"gain",l:"Net gain to shareholders ($M)",d:0}],ans:{ni:90,eq:1350,gain:50},
+steps:[`Interest = 200 × 5% = $10M → net income $90M.`,`Equity value = 15 × 90 = $1,350M, down $150M from $1,500M.`,`Shareholders also receive $200M → net gain = 200 − 150 = $50M.`]},
+
+{id:"v-beta",lvl:3,title:`Unlever and relever beta`,
+setup:`A peer has a levered beta of 1.5, D/E of 0.5 and a 20% tax rate. Your target has a D/E of 1.0 and the same tax rate.`,
+f:`βU = βL ÷ [1 + (1 − t) D/E]; βL = βU × [1 + (1 − t) D/E]`,
+fields:[{k:"bu",l:"Unlevered beta",d:2},{k:"bl",l:"Target levered beta",d:2}],ans:{bu:1.07,bl:1.93},
+steps:[`βU = 1.5 ÷ [1 + 0.8 × 0.5] = 1.5 ÷ 1.4 = 1.07.`,`βL = 1.071 × [1 + 0.8 × 1.0] = 1.071 × 1.8 = 1.93.`,`More leverage → higher equity beta.`]},
+
+{id:"v-tv",lvl:3,title:`Terminal value (perpetuity growth)`,
+setup:`Year-5 free cash flow is $100M. Long-term growth 2%. WACC 8%. Year-end discounting.`,
+f:`TV = FCF₅ × (1 + g) ÷ (WACC − g); PV = TV ÷ (1 + WACC)^5`,
+fields:[{k:"f6",l:"Year-6 FCF ($M)",d:0},{k:"tv",l:"Terminal value at year 5 ($M)",d:0},{k:"pv",l:"PV of terminal value ($M)",d:0}],ans:{f6:102,tv:1700,pv:1157},
+steps:[`Year-6 FCF = 100 × 1.02 = $102M.`,`TV = 102 ÷ (0.08 − 0.02) = $1,700M.`,`PV = 1,700 ÷ 1.08^5 = 1,700 ÷ 1.4693 = $1,157M.`]},
+
+{id:"v-implg",lvl:3,title:`Sanity-check an exit multiple`,
+setup:`Final-year EBITDA $150M, exit multiple 10.0x. Final-year FCF $90M. WACC 9%.`,
+f:`Implied g = (TV × r − FCF) ÷ (TV + FCF)`,
+fields:[{k:"tv",l:"Terminal value ($M)",d:0},{k:"g",l:"Implied perpetuity growth (%)",d:1}],ans:{tv:1500,g:2.8},
+steps:[`TV = 10 × 150 = $1,500M.`,`g = (1,500 × 0.09 − 90) ÷ (1,500 + 90) = 45 ÷ 1,590 = 2.8%.`,`2.8% is a sensible long-run rate, so the multiple looks reasonable.`]},
+
+{id:"v-mid",lvl:3,title:`Mid-year convention`,
+setup:`A $100M cash flow is received in year 3. WACC 10%.`,
+f:`End of year: ÷ (1 + r)^3; mid-year: ÷ (1 + r)^2.5`,
+fields:[{k:"end",l:"PV, end-of-year ($M)",d:1},{k:"mid",l:"PV, mid-year ($M)",d:1}],ans:{end:75.1,mid:78.8},
+steps:[`End-of-year: 100 ÷ 1.1^3 = 100 ÷ 1.331 = $75.1M.`,`Mid-year: 100 ÷ 1.1^2.5 = 100 ÷ 1.269 = $78.8M.`,`Earlier cash → higher value.`]},
+
+{id:"v-conv",lvl:3,title:`Convertible bond in the share count`,
+setup:`Share price $60. 100M basic shares. A $500M bond converts into 10M shares. Debt is $800M including that bond; cash $200M.`,
+f:`In the money if share price > conversion price (bond ÷ shares)`,
+fields:[{k:"cp",l:"Conversion price ($)",d:2},{k:"dil",l:"Diluted shares (M)",d:0},{k:"eq",l:"Equity value ($M)",d:0},{k:"ev",l:"Enterprise value ($M)",d:0}],ans:{cp:50,dil:110,eq:6600,ev:6700},
+steps:[`Conversion price = 500 ÷ 10 = $50, below $60 → assume it converts.`,`Diluted shares = 100 + 10 = 110M → equity = 110 × 60 = $6,600M.`,`Remove the bond from debt: 800 − 500 = 300. EV = 6,600 + 300 − 200 = $6,700M.`]},
+
+{id:"v-dcf",lvl:3,title:`Mini DCF, start to finish`,
+setup:`Unlevered FCF for years 1–3: $100M, $110M, $121M. Terminal value at year 3: $1,500M. WACC 10% (year-end discounting). Net debt $200M. 50M diluted shares.`,
+f:`EV = Σ FCFₜ ÷ 1.1^t + TV ÷ 1.1^3`,
+fields:[{k:"pvf",l:"PV of the 3 cash flows ($M)",d:1},{k:"pvtv",l:"PV of terminal value ($M)",d:1},{k:"ev",l:"Enterprise value ($M)",d:1},{k:"eq",l:"Equity value ($M)",d:1},{k:"px",l:"Value per share ($)",d:2}],
+ans:{pvf:272.7,pvtv:1127.0,ev:1399.7,eq:1199.7,px:23.99},
+steps:[`Each year grows 10% and is discounted 10%, so each PV is 90.9: 100/1.1, 110/1.21, 121/1.331 → total $272.7M.`,`PV of TV = 1,500 ÷ 1.331 = $1,127.0M.`,`EV = 272.7 + 1,127.0 = $1,399.7M (TV is 81% of it).`,`Equity = 1,399.7 − 200 = $1,199.7M → per share 1,199.7 ÷ 50 = $23.99.`]}
+];
+
+
+</script>
+<script>
+(function(){
+"use strict";
+const CARDS=[...window.CARDS1,...window.CARDS2,...window.CARDS3];
+const BYID={}; CARDS.forEach((c,i)=>{c.ix=i;BYID[c.id]=c;});
+const MCQ=window.MCQ.map((m,i)=>Object.assign({ix:i},m));
+const DRILLS=window.DRILLS;
+const SEC={1:"Corporate Finance Theory",2:"Intrinsic Valuation (DCF)",3:"Relative Valuation (Multiples)"};
+const SECSHORT={1:"Theory",2:"DCF",3:"Multiples"};
+const PRIO={1:"Core",2:"Common",3:"Bonus"};
+const LVL={1:"Warm-up",2:"Standard",3:"Interview-hard"};
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const toTop=()=>{const s=document.getElementById("scroller");if(s)s.scrollTop=0;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- state & storage ---------- */
+const KEY="ibval.v1";
+function blank(){return{v:1,savedAt:0,srs:{},mcq:{},drills:{},mocks:[],newDay:{},set:{deck:"all",prio:2,newPerDay:10}};}
+let S=blank();
+try{const raw=localStorage.getItem(KEY);if(raw){S=Object.assign(blank(),JSON.parse(raw));}}catch(e){}
+/* Merge two progress records so nothing is ever lost: per item, keep the more recent / more complete one. */
+function merge(a,b){
+  a=Object.assign(blank(),a||{});b=Object.assign(blank(),b||{});
+  const out=blank();
+  const newer=(x,y)=>((y&&(y.t||0))>(x&&(x.t||0))?y:x);
+  for(const id of new Set([...Object.keys(a.srs),...Object.keys(b.srs)])){
+    const x=a.srs[id],y=b.srs[id];
+    out.srs[id]=!x?y:!y?x:((y.t||0)!==(x.t||0)?newer(x,y):((y.reps||0)>(x.reps||0)?y:x));}
+  for(const id of new Set([...Object.keys(a.mcq),...Object.keys(b.mcq)])){
+    const x=a.mcq[id],y=b.mcq[id];
+    out.mcq[id]=!x?y:!y?x:((y.a||0)>(x.a||0)?y:x);}
+  for(const id of new Set([...Object.keys(a.drills),...Object.keys(b.drills)])){
+    const x=a.drills[id]||{},y=b.drills[id]||{};
+    out.drills[id]={tries:Math.max(x.tries||0,y.tries||0),best:Math.max(x.best||0,y.best||0),perfect:!!(x.perfect||y.perfect)};}
+  const seen=new Set();out.mocks=[...a.mocks,...b.mocks].filter(m=>{const k=(m.ts||m.d)+"|"+m.n+"|"+m.pct;if(seen.has(k))return false;seen.add(k);return true;})
+    .sort((m,n)=>(m.ts||m.d)-(n.ts||n.d)).slice(-200);
+  for(const d of new Set([...Object.keys(a.newDay),...Object.keys(b.newDay)]))out.newDay[d]=Math.max(a.newDay[d]||0,b.newDay[d]||0);
+  out.set=Object.assign({},((b.savedAt||0)>(a.savedAt||0)?b:a).set);
+  out.savedAt=Math.max(a.savedAt||0,b.savedAt||0);
+  return out;
+}
+const STANDALONE=!(window.claude&&window.claude.use);
+const INAPP=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+/* second copy of progress in IndexedDB, so one storage glitch can't lose it */
+const IDB={db:null,
+  open(){return new Promise((res)=>{try{const r=indexedDB.open("ibval",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+    r.onsuccess=()=>{IDB.db=r.result;res(IDB.db);};r.onerror=()=>res(null);}catch(e){res(null);}});},
+  async get(key="state"){try{const db=IDB.db||await IDB.open();if(!db)return null;return await new Promise(res=>{const q=db.transaction("kv").objectStore("kv").get(key);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){return null;}},
+  async put(v,key="state"){try{const db=IDB.db||await IDB.open();if(!db)return;db.transaction("kv","readwrite").objectStore("kv").put(v,key);}catch(e){}}};
+if(STANDALONE){
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))
+    window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}catch(e){}
+}
+const SAVE={mode:STANDALONE?"browser":"local",at:0,err:""};
+let dbRef=null, writing=Promise.resolve(), saveTimer=null, dirty=false;
+const hhmm=ts=>{const d=new Date(ts);return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});};
+function setSync(){
+  const el=$("#sync");if(!el)return;
+  el.className="sync "+(GHB.on()&&GHB.state==="error"?"warn":SAVE.mode==="cloud"||SAVE.mode==="browser"?"cloud":SAVE.mode==="error"?"warn":"");
+  el.textContent=SAVE.mode==="browser"?(GHB.on()?(GHB.state==="error"?"⚠ backup needs a new key":GHB.state==="ok"&&GHB.cfg.at?"✓ backed up "+hhmm(GHB.cfg.at):"✓ saved · backing up…"):(INAPP?"✓ saved in app":"✓ saved in this browser")):SAVE.mode==="cloud"?(dirty?"saving…":"✓ saved to account"+(SAVE.at?" "+hhmm(SAVE.at):"")):SAVE.mode==="error"?"⚠ device only":"saved on device";
+  const box=$("#savebox");if(box&&!box.querySelector("details[open]"))box.outerHTML=saveBoxHTML(),bindSaveBox();
+}
+function writeLocal(){if(STANDALONE)IDB.put(JSON.stringify(S));try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
+function pushRemote(){
+  if(!dbRef)return Promise.resolve();
+  clearTimeout(saveTimer);
+  const body=JSON.parse(JSON.stringify(S));
+  writing=writing.then(()=>dbRef.set(body)).then(()=>{dirty=false;SAVE.mode="cloud";SAVE.at=Date.now();setSync();})
+    .catch(e=>{SAVE.mode="error";SAVE.err=(e&&e.code)||"";setSync();});
+  return writing;
+}
+function save(){
+  S.savedAt=Date.now();
+  writeLocal();
+  if(GHB.on()){GHB.schedule();setSync();}
+  if(!dbRef)return;
+  dirty=true;setSync();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(pushRemote,600);
+}
+async function pullRemote(){
+  if(!dbRef)return false;
+  const snap=await dbRef.get();
+  const remote=snap.exists?snap.data():null;
+  const before=JSON.stringify(S);
+  S=merge(S,remote);
+  writeLocal();
+  const changed=JSON.stringify(S)!==before;
+  if(!remote||JSON.stringify(remote)!==JSON.stringify(S)){S.savedAt=Math.max(S.savedAt,Date.now());await pushRemote();}
+  else{SAVE.mode="cloud";SAVE.at=SAVE.at||Date.now();setSync();}
+  return changed;
+}
+/* ---------- automatic backup to the user's GitHub (private gist) ---------- */
+const GH_FILE="ib-valuation-progress.json";
+const GH_TOKEN_URL="https://github.com/settings/tokens/new?scopes=gist&description=IB%20Valuation%20backup";
+const GHB={cfg:{token:"",gist:"",at:0},state:"off",msg:"",timer:null,chain:Promise.resolve(),
+  on(){return STANDALONE&&!!GHB.cfg.token;},
+  saveCfg(){const v=JSON.stringify(GHB.cfg);try{localStorage.setItem("ibval.gh",v);}catch(e){}IDB.put(v,"gh");},
+  async load(){let raw=null;try{raw=localStorage.getItem("ibval.gh");}catch(e){}if(!raw)raw=await IDB.get("gh");
+    if(raw){try{GHB.cfg=Object.assign({token:"",gist:"",at:0},JSON.parse(raw));}catch(e){}}
+    if(GHB.cfg.token){GHB.state="ok";GHB.saveCfg();}},
+  async api(path,opts={}){
+    const r=await fetch("https://api.github.com"+path,Object.assign({},opts,{headers:Object.assign({"Authorization":"Bearer "+GHB.cfg.token,"Accept":"application/vnd.github+json"},opts.body?{"Content-Type":"application/json"}:{})}));
+    if(r.status===401||r.status===403)throw{code:"auth"};
+    if(r.status===404)throw{code:"missing"};
+    if(!r.ok)throw{code:"http"};
+    return r.json();},
+  body(){return JSON.stringify({description:"IB Valuation Trainer progress backup (automatic)",public:false,files:{[GH_FILE]:{content:backupText()}}});},
+  async findOrCreate(){
+    const list=await GHB.api("/gists?per_page=100");
+    const g=Array.isArray(list)&&list.find(x=>x&&x.files&&x.files[GH_FILE]);
+    if(g){GHB.cfg.gist=g.id;return false;}
+    const made=await GHB.api("/gists",{method:"POST",body:GHB.body()});GHB.cfg.gist=made.id;return true;},
+  /* pull the backup, merge it in, and upload the merged result if anything differs */
+  async syncNow(keepalive){
+    if(!GHB.on())return;
+    if(!navigator.onLine){GHB.state="pending";setSync();return;}
+    try{
+      let created=false;
+      if(!GHB.cfg.gist)created=await GHB.findOrCreate();
+      let remote=null;
+      if(!created){
+        let g;try{g=await GHB.api("/gists/"+GHB.cfg.gist);}catch(e){if(e.code!=="missing")throw e;GHB.cfg.gist="";created=await GHB.findOrCreate();}
+        const f=g&&g.files&&g.files[GH_FILE];
+        if(f&&f.content){try{remote=JSON.parse(f.content);delete remote.app;}catch(e){remote=null;}}
+      }
+      if(remote){const before=JSON.stringify(S);S=merge(S,remote);if(JSON.stringify(S)!==before){writeLocal();GHB.rerender=true;}}
+      const want=backupText();
+      if(created||!remote||JSON.stringify(Object.assign({app:"ib-valuation-trainer"},remote))!==want){
+        await GHB.api("/gists/"+GHB.cfg.gist,{method:"PATCH",keepalive:!!keepalive&&want.length<60000,body:JSON.stringify({files:{[GH_FILE]:{content:want}}})});}
+      GHB.cfg.at=Date.now();GHB.state="ok";GHB.msg="";GHB.saveCfg();
+    }catch(e){
+      if(e&&e.code==="auth"){GHB.state="error";GHB.msg="Your GitHub backup key stopped working. Make a new key and connect again below. Your progress on this phone is safe.";}
+      else{GHB.state="pending";GHB.msg="";}
+    }
+    setSync();
+    if(GHB.rerender){GHB.rerender=false;const v=(location.hash||"#home").slice(1);if(v==="home"||v==="")route();}
+  },
+  sync(keepalive){GHB.chain=GHB.chain.then(()=>GHB.syncNow(keepalive)).catch(()=>{});return GHB.chain;},
+  schedule(){if(!GHB.on())return;GHB.state=GHB.state==="error"?"error":"pending";clearTimeout(GHB.timer);GHB.timer=setTimeout(()=>GHB.sync(),2500);},
+  async connect(token){
+    GHB.cfg={token:token.trim(),gist:"",at:0};
+    try{await GHB.api("/user");}catch(e){GHB.cfg.token="";throw e;}
+    GHB.saveCfg();GHB.state="pending";await GHB.sync();
+    if(GHB.state!=="ok")throw{code:GHB.state==="error"?"auth":"net"};},
+  disconnect(){GHB.cfg={token:"",gist:"",at:0};GHB.state="off";GHB.saveCfg();setSync();}
+};
+window.addEventListener("online",()=>GHB.sync());
+function ghHTML(){
+  if(!STANDALONE)return "";
+  if(GHB.on()&&GHB.state!=="error")return `<div class="why" style="display:grid;gap:8px"><div><b>☁︎ Automatic backup is on.</b> Every answer is also backed up to your GitHub account by itself${GHB.cfg.at?`; last backup ${hhmm(GHB.cfg.at)}`:""}${GHB.state==="pending"?" (next backup as soon as you're online)":""}. You don't need to save backup files.</div>
+     <div class="row"><button class="btn plain" id="ghnow">Back up now</button><button class="btn plain" id="ghoff" style="color:var(--red)">Turn off</button></div></div>`;
+  return `<details id="ghsetup" ${GHB.state==="error"?"open":""}><summary class="small" style="cursor:pointer"><b>${GHB.state==="error"?"⚠ Fix automatic backup":"Turn on automatic backup (recommended)"}</b></summary>
+    <div style="display:grid;gap:10px;margin-top:10px">
+     <p class="small" style="margin:0">${GHB.msg||"Set this up once and the app backs up every answer to your GitHub account by itself. If your phone ever loses the app's data, connect again and everything comes back."}</p>
+     <ol class="steps small">
+      <li>Tap <a href="${GH_TOKEN_URL}" target="_blank" rel="noopener">Make a backup key on GitHub</a>. Sign in if GitHub asks.</li>
+      <li>Next to <b>Expiration</b>, choose <b>No expiration</b>. Leave everything else as it is.</li>
+      <li>Scroll to the bottom and tap the green <b>Generate token</b>.</li>
+      <li>Copy the code that starts with <span class="mono">ghp_</span>, come back here and paste it below.</li>
+     </ol>
+     <label class="small" for="ghtok">Backup key</label>
+     <input id="ghtok" class="search mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…">
+     <button class="btn" id="ghgo">Connect and back up</button>
+     <p class="tiny muted" style="margin:0">The key only lets this app save one private file on your GitHub, and it stays on this phone. Lost your phone's data? Make a new key, connect again, and the app finds your backup.</p>
+    </div></details>`;
+}
+function bindGh(){
+  const go=$("#ghgo");if(go)go.onclick=async()=>{const v=($("#ghtok").value||"").trim();
+    if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(v)){toast("That doesn't look like a GitHub key. It should start with ghp_.",false);return;}
+    go.disabled=true;go.textContent="Connecting…";
+    try{await GHB.connect(v);route();toast("Automatic backup is on.",true);}
+    catch(e){go.disabled=false;go.textContent="Connect and back up";
+      toast(e&&e.code==="auth"?"GitHub didn't accept that key. Check that you copied the whole code, then try again.":"Couldn't reach GitHub. Check your internet and try again.",false);}};
+  const now=$("#ghnow");if(now)now.onclick=async()=>{now.disabled=true;now.textContent="Backing up…";await GHB.sync();route();toast(GHB.state==="ok"?"Backed up.":"Couldn't reach GitHub. It will back up automatically when you're online.",GHB.state==="ok");};
+  const off=$("#ghoff");if(off)off.onclick=()=>{GHB.disconnect();route();toast("Automatic backup is off. Your backup on GitHub is kept.",true);};
+}
+(async function connect(){
+  try{
+    if(STANDALONE){SAVE.mode="browser";setSync();
+      const raw=await IDB.get();if(raw){try{const before=JSON.stringify(S);S=merge(S,JSON.parse(raw));if(JSON.stringify(S)!==before){writeLocal();route();}}catch(e){}}
+      else if(S.savedAt)writeLocal();
+      await GHB.load();setSync();if(GHB.on())GHB.sync();
+      return;}
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!db||!user){SAVE.mode="error";setSync();return;}
+    const id=await user.id(); if(!id){SAVE.mode="error";setSync();return;}
+    dbRef=db.collection("data/users/"+id).doc("progress");
+    let changed;
+    try{changed=await pullRemote();}catch(e){await new Promise(r=>setTimeout(r,1500+Math.random()*1000));changed=await pullRemote();}
+    if(changed)route();
+  }catch(e){dbRef=null;SAVE.mode="error";setSync();}
+})();
+/* flush when the app is hidden; re-sync when it comes back (picks up progress from your other devices) */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){writeLocal();if(dbRef&&dirty)pushRemote();if(GHB.on()&&GHB.state==="pending"){clearTimeout(GHB.timer);GHB.sync(true);}}
+  else{if(dbRef){pullRemote().then(ch=>{if(ch)route();}).catch(()=>{});}if(GHB.on())GHB.sync();}
+});
+window.addEventListener("pagehide",()=>{writeLocal();if(dbRef&&dirty)pushRemote();});
+let downloads=null;
+(async()=>{try{if(window.claude&&window.claude.use){downloads=await window.claude.use("downloads");const b=$("#dl");if(b&&downloads)b.hidden=false;}}catch(e){}})();
+function backupText(){return JSON.stringify(Object.assign({app:"ib-valuation-trainer"},S));}
+
+function saveBoxHTML(){
+  const cloud=SAVE.mode==="cloud"||SAVE.mode==="browser";
+  const started=Object.keys(S.srs).length;
+  return `<div class="sheet savebox ${cloud?"":"warn"}" id="savebox">
+   <div class="row between"><h2 style="font-size:20px">Your saved progress</h2><span class="pill" style="color:var(--${cloud?"green":"amber"})">${SAVE.mode==="cloud"?"synced":SAVE.mode==="browser"?(INAPP?"in app":"this browser"):"this device"}</span></div>
+   <p class="small" style="margin:0">${SAVE.mode==="browser"&&GHB.on()&&GHB.state!=="error"?`Every answer is saved on this ${INAPP?"phone, inside the app":"browser"}, and backed up to your GitHub automatically.`
+     :SAVE.mode==="browser"&&INAPP?`Every answer is saved inside this app on your phone, and it works offline. It stays until you delete the app. Turn on automatic backup below so you never have to save backups yourself.${started?"":" <b>Studied in Safari or Claude before?</b> Restore that backup below."}`
+     :SAVE.mode==="browser"?`Every answer is saved in this browser automatically. It stays here until you clear your browser data. To move to another device or browser, download a backup here and restore it there. Make a backup once a week to be safe.`:cloud?`Every answer is saved to your Claude account automatically${SAVE.at?` (last save ${hhmm(SAVE.at)})`:""}. Open this page from any device where you're signed in and you'll continue where you left off.`
+     :`Right now progress is only saved in this browser. Open the page on claude.ai or in the Claude app while signed in so it saves to your account, and keep a backup below.`}</p>
+   <p class="tiny muted" style="margin:0">Saved: ${started} card${started===1?"":"s"} studied, ${Object.keys(S.mcq).length} quiz questions, ${Object.keys(S.drills).length} drills, ${S.mocks.length} mock sessions.</p>
+   ${ghHTML()}
+   <div class="row"><button class="btn plain" id="dl" ${downloads||STANDALONE?"":"hidden"}>${IOS&&STANDALONE?"Save backup file":"Download backup file"}</button><button class="btn plain" id="copy">Copy backup code</button></div>
+   <details><summary class="small" style="cursor:pointer">Restore from a backup</summary>
+     <div style="display:grid;gap:8px;margin-top:8px">
+      <label class="small" for="bfile">Choose a backup file (.json)</label><input type="file" id="bfile" accept=".json,application/json">
+      <label class="small" for="bcode">…or paste a backup code</label><textarea id="bcode" placeholder='{"app":"ib-valuation-trainer", …}'></textarea>
+      <button class="btn" id="restore">Restore</button>
+      <p class="tiny muted" style="margin:0">Restoring adds the backup to what's here. It never deletes progress.</p>
+     </div></details>
+   <div class="toast" id="toast" aria-live="polite"></div></div>`;
+}
+function installHTML(){
+  if(!STANDALONE||INAPP)return "";
+  const had=Object.keys(S.srs).length+Object.keys(S.mcq).length+Object.keys(S.drills).length>0;
+  return `<div class="sheet" style="display:grid;gap:10px;border-left:4px solid var(--accent)">
+   <h2 style="font-size:20px">Install it as an app</h2>
+   ${IOS?`<ol class="steps"><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>IB Valuation</b> from your Home Screen from now on.</li></ol>`
+     :`<p class="small" style="margin:0">Open your browser menu and choose <b>Install app</b> or <b>Add to Home Screen</b>.</p>`}
+   <p class="small" style="margin:0">The app works offline and keeps its own saved progress.${had?` <b>You already have progress here:</b> tap <b>Copy backup code</b> below, then in the app go to Home → <b>Restore from a backup</b> and paste it.`:""}</p></div>`;
+}
+function toast(msg,ok){const t=$("#toast");if(t){t.textContent=msg;t.style.color=ok?"var(--green)":"var(--red)";}}
+function bindSaveBox(){
+  bindGh();
+  const dl=$("#dl");if(dl)dl.onclick=async()=>{const fname="ib-valuation-progress-"+new Date().toISOString().slice(0,10)+".json";
+    if(!downloads&&IOS&&navigator.canShare){try{const f=new File([backupText()],fname,{type:"application/json"});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"IB Valuation backup"});toast("Backup shared. Pick “Save to Files” to keep it.",true);return;}}
+      catch(e){if(e&&e.name==="AbortError"){toast("Backup cancelled.",false);return;}}}
+    if(!downloads){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast("Backup file downloaded.",true);}catch(e){toast("Download didn't work here. Use Copy backup code instead.",false);}return;}
+    try{await downloads.save({filename:"ib-valuation-progress-"+new Date().toISOString().slice(0,10)+".json",data:backupText()});toast("Backup file saved.",true);}
+    catch(e){toast(e&&e.code==="declined"?"Download cancelled.":"Download isn't available here. Use Copy backup code instead.",false);}};
+  const cp=$("#copy");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(backupText());toast("Backup code copied. Paste it into your notes or an email to yourself.",true);}
+    catch(e){const ta=$("#bcode");if(ta){ta.closest("details").open=true;ta.value=backupText();ta.select();}toast("Couldn't copy automatically. The code is selected in the box below: copy it from there.",false);}};
+  const rs=$("#restore");if(rs)rs.onclick=async()=>{
+    let txt=($("#bcode").value||"").trim();const f=$("#bfile").files[0];
+    if(f){try{txt=await f.text();}catch(e){toast("Couldn't read that file.",false);return;}}
+    if(!txt){toast("Choose a file or paste a code first.",false);return;}
+    let data;try{data=JSON.parse(txt);}catch(e){toast("That isn't a valid backup code. Copy the whole thing, including the { and }.",false);return;}
+    if(!data||data.app!=="ib-valuation-trainer"||typeof data.srs!=="object"){toast("That doesn't look like a backup from this app.",false);return;}
+    delete data.app;S=merge(S,data);save();if(dbRef)pushRemote();route();toast("Backup restored.",true);};
+}
+
+/* ---------- SRS ---------- */
+const IVL=s=>s?s.iv:0;
+function nextIv(st,r){
+  const s=st||{iv:0,ef:2.5,reps:0};
+  if(r==="again")return 0;
+  if(r==="hard")return s.iv===0?1:Math.max(s.iv+1,Math.round(s.iv*1.2));
+  if(r==="good")return s.iv===0?2:(s.iv<3?3:Math.round(s.iv*s.ef));
+  return s.iv===0?4:Math.round(Math.max(s.iv,2)*s.ef*1.3);
+}
+function rateCard(id,r){
+  const s=S.srs[id]||{iv:0,ef:2.5,reps:0,lapses:0,first:today()};
+  const wasNew=!S.srs[id];
+  s.iv=nextIv(s,r);
+  if(r==="again"){s.ef=Math.max(1.3,s.ef-0.2);s.lapses=(s.lapses||0)+1;}
+  if(r==="hard")s.ef=Math.max(1.3,s.ef-0.15);
+  if(r==="easy")s.ef=s.ef+0.15;
+  s.reps=(s.reps||0)+1; s.due=today()+s.iv; s.last=r; s.t=Date.now();
+  S.srs[id]=s;
+  if(wasNew){const t=today();S.newDay[t]=(S.newDay[t]||0)+1;}
+  save();
+}
+const ivLabel=d=>d===0?"<10m":d===1?"1d":d<30?d+"d":Math.round(d/30)+"mo";
+function filtered(deck,prio){return CARDS.filter(c=>(deck==="all"||c.s==deck)&&c.p<=prio);}
+function dueCards(list){const t=today();return list.filter(c=>S.srs[c.id]&&S.srs[c.id].due<=t).sort((a,b)=>S.srs[a.id].due-S.srs[b.id].due);}
+function newLeft(){return Math.max(0,S.set.newPerDay-(S.newDay[today()]||0));}
+function newCards(list){return list.filter(c=>!S.srs[c.id]).sort((a,b)=>a.p-b.p||a.ix-b.ix);}
+
+/* ---------- nav ---------- */
+const ICONS={
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="15" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/></svg>',
+quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>',
+drills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/></svg>',
+mock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
+const TABS=[["home","Home"],["cards","Flashcards"],["quiz","Quiz"],["drills","Drills"],["mock","Mock"]];
+function drawTabs(cur){
+  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" data-go="${k}" ${k===cur?'aria-current="page"':''}>${ICONS[k]}<span>${l}</span></button>`).join("");
+}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go);}});
+function go(v){if(location.hash==="#"+v)route();else location.hash=v;toTop();}
+let timerId=null;
+function route(){
+  clearInterval(timerId);timerId=null;
+  const v=(location.hash||"#home").slice(1);
+  const view=["home","cards","quiz","drills","mock"].includes(v)?v:"home";
+  drawTabs(view);
+  ({home:Home,cards:Cards,quiz:Quiz,drills:Drills,mock:Mock})[view]();
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- Home ---------- */
+function Home(){
+  const t=today(); const all=filtered("all",3);
+  const seen=all.filter(c=>S.srs[c.id]).length;
+  const due=dueCards(filtered(S.set.deck,S.set.prio)).length;
+  const mq=Object.values(S.mcq); const att=mq.reduce((a,m)=>a+m.a,0), cor=mq.reduce((a,m)=>a+m.c,0);
+  const dd=DRILLS.filter(d=>S.drills[d.id]&&S.drills[d.id].perfect).length;
+  const nl=Math.min(newLeft(),newCards(filtered(S.set.deck,S.set.prio)).length);
+  const secRows=[1,2,3].map(s=>{
+    const cs=CARDS.filter(c=>c.s===s), n=cs.length;
+    const m=cs.filter(c=>IVL(S.srs[c.id])>=7).length, sn=cs.filter(c=>S.srs[c.id]&&IVL(S.srs[c.id])<7).length;
+    return `<div class="secrow"><div class="row between small"><span><b>${SEC[s]}</b></span><span class="num muted">${m}/${n} solid</span></div>
+      <div class="bar" role="img" aria-label="${m} solid, ${sn} learning, of ${n}"><i class="m" style="width:${m/n*100}%"></i><i class="s" style="width:${sn/n*100}%"></i></div></div>`;}).join("");
+  const core=CARDS.filter(c=>c.p===1), coreSolid=core.filter(c=>IVL(S.srs[c.id])>=7).length;
+  app.innerHTML=`<section class="view fade">
+  <div class="hero"><div class="eyebrow">Today's ledger</div>
+    <h1>${due+nl>0?`${due+nl} card${due+nl===1?"":"s"} waiting`:"You're caught up"}</h1>
+    <p>${due} due for review · ${nl} new. Start with flashcards, then do one drill.</p></div>
+  <div class="row"><button class="btn" data-go="cards">Study flashcards</button><button class="btn ghost" data-go="drills">Do a drill</button></div>
+  <div class="tiles">
+    <div class="tile"><div class="v">${seen}<span class="muted" style="font-size:14px">/${all.length}</span></div><div class="k">cards started</div></div>
+    <div class="tile"><div class="v">${coreSolid}<span class="muted" style="font-size:14px">/${core.length}</span></div><div class="k">core answers solid</div></div>
+    <div class="tile"><div class="v">${att?Math.round(cor/att*100)+"%":"–"}</div><div class="k">quiz accuracy${att?` (${att})`:""}</div></div>
+    <div class="tile"><div class="v">${dd}<span class="muted" style="font-size:14px">/${DRILLS.length}</span></div><div class="k">drills perfect</div></div>
+  </div>
+  ${installHTML()}${saveBoxHTML()}
+  <div class="sheet" style="display:grid;gap:12px"><div class="row between"><h2 style="font-size:20px">Progress by section</h2><span class="tiny muted">green = reviewed at 7+ day interval</span></div>${secRows}</div>
+  <div class="sheet plan"><h2 style="font-size:20px;margin-bottom:12px">Your 3-week plan</h2>
+  <ol>
+   <li><span class="wk">WK 1</span><div><b>Theory, core first.</b> Flashcards on <i>Core</i> only, 10 new a day. Do every Warm-up drill. Nail equity value vs enterprise value and the EV bridge until you can do it without thinking.</div></li>
+   <li><span class="wk">WK 2</span><div><b>The DCF.</b> Switch to Core + Common. Learn "walk me through a DCF", WACC, CAPM, beta and terminal value. Do the Standard drills (WACC, FCF, share count). One 10-question quiz a day; redo your misses.</div></li>
+   <li><span class="wk">WK 3</span><div><b>Multiples + speaking.</b> Comps, P/E vs EV/EBITDA and control premiums. Interview-hard drills (beta, terminal value, mini DCF). A 5-question mock interview every day, out loud, with the timer.</div></li>
+   <li><span class="wk">DAILY</span><div>Clear your due reviews first. They take 10 minutes and are what make it stick.</div></li>
+  </ol></div>
+  <div class="sheet"><h2 style="font-size:20px;margin-bottom:10px">How to answer technicals</h2>
+  <ul class="tips">
+   <li>Lead with the answer, then 2–3 supporting points. Aim for 30–60 seconds.</li>
+   <li>For "walk me through a DCF", use the six steps in order: <b>project UFCF → terminal value → discount at WACC → EV → equity value → per share</b>.</li>
+   <li>For any multiple, check the numerator and denominator belong to the same investors (EV ↔ EBITDA, equity ↔ net income).</li>
+   <li>For math questions, say each step out loud and round sensibly ("about 7.8%"). Interviewers care about the method.</li>
+  </ul></div>
+  <div class="sheet small"><div class="label" style="margin-bottom:6px">Daily new-card limit</div>
+   <div class="chips" id="npd">${[5,10,15,20].map(n=>`<button class="chip" aria-pressed="${S.set.newPerDay===n}" data-n="${n}">${n} / day</button>`).join("")}</div>
+   <p class="tiny muted" style="margin:10px 0 0">Built from your Red Book valuation chapter (pp. 44–71). Amber “Note” boxes flag where I corrected or updated the PDF.</p></div>
+  </section>`;
+  bindSaveBox();
+  $("#npd").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;S.set.newPerDay=+b.dataset.n;save();Home();};
+}
+
+/* ---------- Flashcards ---------- */
+let FC={mode:"study",queue:null,i:0,shown:false,key:"",cram:false,q:""};
+function filterBar(){
+  return `<div class="chips" id="deck">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-deck="${k}" aria-pressed="${S.set.deck==k}">${l}</button>`).join("")}</div>
+  <div class="chips" id="prio">${[[1,"Core only"],[2,"Core + Common"],[3,"Everything"]].map(([k,l])=>`<button class="chip" data-prio="${k}" aria-pressed="${S.set.prio==k}">${l}</button>`).join("")}</div>`;
+}
+function bindFilters(cb){
+  $("#deck").onclick=e=>{const b=e.target.closest("[data-deck]");if(!b)return;S.set.deck=b.dataset.deck==="all"?"all":+b.dataset.deck;save();cb();};
+  $("#prio").onclick=e=>{const b=e.target.closest("[data-prio]");if(!b)return;S.set.prio=+b.dataset.prio;save();cb();};
+}
+function buildQueue(){
+  const list=filtered(S.set.deck,S.set.prio);
+  FC.queue=dueCards(list).concat(newCards(list).slice(0,newLeft())).map(c=>c.id);
+  FC.i=0;FC.shown=false;FC.cram=false;FC.key=S.set.deck+"|"+S.set.prio;
+}
+function Cards(){
+  if(FC.mode==="browse")return Browse();
+  if(!FC.queue||FC.key!==S.set.deck+"|"+S.set.prio)buildQueue();
+  const id=FC.queue[FC.i]; const c=id&&BYID[id];
+  let body;
+  if(!c){
+    const list=filtered(S.set.deck,S.set.prio);
+    body=`<div class="sheet" style="display:grid;gap:10px"><h2>${FC.cram?"Practice round done":"All caught up"}</h2>
+      <p class="muted" style="margin:0">${FC.cram?"Nice work.":"No reviews are due and you've hit today's new-card limit for this filter."} Come back tomorrow, or keep going with a practice round of 10 random cards.</p>
+      <div class="row"><button class="btn" id="cram">Practice 10 random</button><button class="btn ghost" id="more">+5 new cards</button></div></div>`;
+    app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Flashcards</h1>${modeToggle()}</div>${filterBar()}${body}</section>`;
+    bindFilters(Cards);bindMode();
+    $("#cram").onclick=()=>{FC.queue=shuffle(list).slice(0,10).map(c=>c.id);FC.i=0;FC.shown=false;FC.cram=true;Cards();};
+    $("#more").onclick=()=>{const nn=newCards(list).slice(0,5).map(c=>c.id);if(!nn.length){$("#more").textContent="No new cards left";$("#more").disabled=true;return;}FC.queue=nn;FC.i=0;FC.shown=false;FC.cram=true;Cards();};
+    return;
+  }
+  const st=S.srs[c.id];
+  const rates=[["again","Again"],["hard","Hard"],["good","Good"],["easy","Easy"]];
+  body=`<article class="card fade" aria-live="polite">
+    <div class="row between"><span class="eyebrow">${SECSHORT[c.s]} · ${esc(c.t)}</span><span class="pill p${c.p}">${PRIO[c.p]}${st?"":" · new"}</span></div>
+    <div class="q">${c.q}</div>
+    ${FC.shown?answerHTML(c):`<button class="btn wide" id="show" style="margin-top:auto">Show answer</button>`}
+  </article>
+  ${FC.shown?`<div><div class="label" style="margin-bottom:6px">How well did you know it?</div><div class="rate" id="rate">${rates.map(([k,l])=>`<button class="${k}" data-r="${k}"><b>${l}</b><span>${ivLabel(nextIv(st,k))}</span></button>`).join("")}</div></div>`:
+  `<p class="tiny muted" style="margin:0">Say your answer out loud before you flip. That's the skill the interview tests.</p>`}`;
+  app.innerHTML=`<section class="view"><div class="row between"><h1 style="font-size:26px">Flashcards</h1>${modeToggle()}</div>${filterBar()}
+   <div class="progress-line">Card ${FC.i+1} of ${FC.queue.length}${FC.cram?" · practice":""}</div>${body}</section>`;
+  bindFilters(Cards);bindMode();
+  if(!FC.shown)$("#show").onclick=()=>{FC.shown=true;Cards();};
+  else $("#rate").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=b.dataset.r;rateCard(c.id,r);
+    if(r==="again"){FC.queue.splice(Math.min(FC.i+4,FC.queue.length),0,c.id);}
+    FC.i++;FC.shown=false;Cards();toTop();};
+}
+function answerHTML(c){
+  return `<div class="ans"><hr class="dbl"><div class="model">${c.a}</div>
+   <div><div class="label">Points to hit</div><ul class="keys">${c.k.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+   ${c.w?`<div class="why"><b>Why / tip:</b> ${c.w}</div>`:""}${c.n?`<div class="note"><b>Note:</b> ${c.n}</div>`:""}</div>`;
+}
+function modeToggle(){return `<div class="chips" id="mode"><button class="chip" data-m="study" aria-pressed="${FC.mode==="study"}">Study</button><button class="chip" data-m="browse" aria-pressed="${FC.mode==="browse"}">Browse all</button></div>`;}
+function bindMode(){$("#mode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;FC.mode=b.dataset.m;Cards();};}
+function Browse(){
+  const q=FC.q.trim().toLowerCase();
+  const list=filtered(S.set.deck,S.set.prio).filter(c=>!q||(c.q+" "+c.a+" "+c.t).toLowerCase().includes(q));
+  const groups=[1,2,3].map(s=>{const g=list.filter(c=>c.s===s);if(!g.length)return"";
+    return `<h2 class="grp-h">${SEC[s]} <span class="num muted" style="font-size:14px">${g.length}</span></h2>`+g.map(c=>{const st=S.srs[c.id];
+      return `<details class="q-item"><summary><span class="qt">${c.q}</span><span class="pill p${c.p}">${PRIO[c.p]}</span></summary><div class="body">${answerHTML(c)}
+      <div class="tiny muted">${st?`Next review in ${Math.max(0,st.due-today())}d · interval ${st.iv}d`:"Not studied yet"}</div></div></details>`;}).join("");}).join("");
+  app.innerHTML=`<section class="view"><div class="row between"><h1 style="font-size:26px">Flashcards</h1>${modeToggle()}</div>${filterBar()}
+   <input class="search" id="q" type="search" placeholder="Search questions and answers" value="${esc(FC.q)}" aria-label="Search">
+   <div style="display:grid;gap:8px" id="list">${groups||'<p class="muted">No matches.</p>'}</div></section>`;
+  bindFilters(Cards);bindMode();
+  const inp=$("#q");inp.oninput=()=>{FC.q=inp.value;const pos=inp.selectionStart;Browse();const n=$("#q");n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
+}
+
+/* ---------- Quiz ---------- */
+let QZ=null;
+function Quiz(){
+  if(!QZ||QZ.phase==="setup")return QuizSetup();
+  if(QZ.phase==="done")return QuizDone();
+  const it=QZ.items[QZ.i]; const m=MCQ[it.ix];
+  const picked=it.pick;
+  const opts=it.order.map((oi,k)=>{let cls="";if(picked!=null){if(oi===m.c)cls="right";else if(oi===picked)cls="wrong";}
+    return `<button class="opt ${cls}" data-o="${oi}" ${picked!=null?"disabled":""}><span class="lt">${"ABCD"[k]}</span><span>${m.o[oi]}</span></button>`;}).join("");
+  const c=BYID[m.r];
+  app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Quiz</h1><span class="num muted">${QZ.i+1}/${QZ.items.length} · ${QZ.score} right</span></div>
+   <div class="bar"><i class="m" style="width:${(QZ.i)/QZ.items.length*100}%"></i></div>
+   <div class="sheet" style="display:grid;gap:14px"><div class="eyebrow">${SECSHORT[m.s]}</div><h2 style="font-size:21px">${m.q}</h2><div class="opts" id="opts">${opts}</div></div>
+   ${picked!=null?`<div class="sheet" style="display:grid;gap:10px"><div class="verdict ${picked===m.c?"ok":"no"}">${picked===m.c?"Correct.":"Not quite."}</div><div>${m.e}</div>
+     ${c?`<details class="q-item"><summary><span class="qt small">Related card: ${c.q}</span></summary><div class="body">${answerHTML(c)}</div></details>`:""}
+     <button class="btn wide" id="next">${QZ.i+1<QZ.items.length?"Next question":"See results"}</button></div>`:""}
+  </section>`;
+  if(picked==null)$("#opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;it.pick=+b.dataset.o;
+    const ok=it.pick===m.c;if(ok)QZ.score++;const r=S.mcq[m.ix]||{a:0,c:0,miss:false};r.a++;if(ok){r.c++;r.miss=false;}else r.miss=true;S.mcq[m.ix]=r;save();Quiz();};
+  else $("#next").onclick=()=>{QZ.i++;if(QZ.i>=QZ.items.length)QZ.phase="done";Quiz();toTop();};
+}
+function QuizSetup(){
+  QZ=QZ||{deck:"all",n:10,misses:false,phase:"setup"};
+  const pool=MCQ.filter(m=>(QZ.deck==="all"||m.s==QZ.deck)&&(!QZ.misses||(S.mcq[m.ix]&&S.mcq[m.ix].miss)));
+  const missCount=MCQ.filter(m=>S.mcq[m.ix]&&S.mcq[m.ix].miss).length;
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz</h1>
+   <p class="muted" style="margin:0">Multiple choice with an explanation after every answer. ${MCQ.length} questions in the bank.</p>
+   <div class="sheet" style="display:grid;gap:14px">
+    <div><div class="label">Section</div><div class="chips" id="qd">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${QZ.deck==k}">${l}</button>`).join("")}</div></div>
+    <div><div class="label">Length</div><div class="chips" id="qn">${[5,10,20].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${QZ.n===n}">${n}</button>`).join("")}</div></div>
+    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses}">Any</button><button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Only my misses (${missCount})</button></div></div>
+    <button class="btn wide" id="go" ${pool.length?"":"disabled"}>Start ${Math.min(QZ.n,pool.length)} questions</button>
+   </div></section>`;
+  $("#qd").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.deck=b.dataset.v==="all"?"all":+b.dataset.v;QuizSetup();};
+  $("#qn").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.n=+b.dataset.v;QuizSetup();};
+  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QuizSetup();};
+  $("#go").onclick=()=>{QZ.items=shuffle(pool).slice(0,QZ.n).map(m=>({ix:m.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
+}
+function QuizDone(){
+  const misses=QZ.items.filter(it=>it.pick!==MCQ[it.ix].c);
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz results</h1>
+   <div class="sheet" style="display:grid;gap:6px"><div class="score">${QZ.score}/${QZ.items.length}</div><div class="muted">${QZ.score===QZ.items.length?"Clean sheet.":misses.length+" to review below. They're saved to “Only my misses”."}</div></div>
+   ${misses.map(it=>{const m=MCQ[it.ix];return `<div class="sheet" style="display:grid;gap:6px"><div><b>${m.q}</b></div><div class="small"><span class="verdict no">You:</span> ${m.o[it.pick]}</div><div class="small"><span class="verdict ok">Answer:</span> ${m.o[m.c]}</div><div class="small muted">${m.e}</div></div>`;}).join("")}
+   <div class="row"><button class="btn" id="again">New quiz</button>${misses.length?`<button class="btn ghost" id="redo">Retry misses</button>`:""}</div></section>`;
+  $("#again").onclick=()=>{QZ.phase="setup";QZ.misses=false;Quiz();};
+  if(misses.length)$("#redo").onclick=()=>{QZ.items=shuffle(misses).map(it=>({ix:it.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
+}
+
+/* ---------- Drills (valuation math) ---------- */
+let DR={id:null,vals:{},sign:{},checked:false,reveal:false,hint:0};
+const fmtA=(n,d)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+function parseVal(k){const raw=(DR.vals[k]||"").trim();if(!raw)return null;const neg=/[-(−]/.test(raw);const n=parseFloat(raw.replace(/[^0-9.]/g,""));if(isNaN(n))return NaN;return (neg||DR.sign[k]<0)?-n:n;}
+function isRight(f,a,v){if(v==null||isNaN(v))return false;return Math.abs(v-a)<=Math.max(0.5*Math.pow(10,-f.d),0.005*Math.abs(a))+1e-9;}
+function Drills(){
+  if(DR.id)return Drill();
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Valuation math drills</h1>
+   <p class="muted" style="margin:0">The quick calculations interviewers ask you to do in your head or on paper. Type your answers, then check. Small rounding differences are accepted.</p>
+   ${[1,2,3].map(l=>`<div style="display:grid;gap:8px"><div class="eyebrow">${LVL[l]}</div><div class="drill-list">${DRILLS.filter(d=>d.lvl===l).map(d=>{const r=S.drills[d.id];
+     return `<button class="drill-btn" data-d="${d.id}"><span>${d.title}</span><span class="pill ${r&&r.perfect?"p3":r?"p2":"p3"}" style="${r&&r.perfect?"color:var(--green)":""}">${r&&r.perfect?"✓ perfect":r?"tried":"new"}</span></button>`;}).join("")}</div></div>`).join("")}
+  </section>`;
+  app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{DR={id:b.dataset.d,vals:{},sign:{},checked:false,reveal:false,hint:0};Drill();toTop();});
+}
+function Drill(){
+  const d=DRILLS.find(x=>x.id===DR.id);
+  let right=0;const res={};
+  d.fields.forEach(f=>{const v=parseVal(f.k);res[f.k]=v;if(isRight(f,d.ans[f.k],v))right++;});
+  const rows=d.fields.map((f,i)=>{
+    const ok=isRight(f,d.ans[f.k],res[f.k]);const st=DR.checked?(ok?"ok":"bad"):"";
+    return `<div class="fld ${i===d.fields.length-1?"total":""} ${st}"><label for="f-${f.k}">${f.l}</label>
+      <button class="sgn ${DR.sign[f.k]<0?"neg":""}" data-s="${f.k}" aria-label="Toggle sign for ${f.l}">${DR.sign[f.k]<0?"−":"+"}</button>
+      <input id="f-${f.k}" data-k="${f.k}" inputmode="decimal" autocomplete="off" placeholder="?" value="${esc(DR.vals[f.k]||"")}">
+      ${DR.checked&&!ok?`<div class="fix">answer: ${fmtA(d.ans[f.k],f.d)}</div>`:""}</div>`;}).join("");
+  app.innerHTML=`<section class="view fade">
+   <button class="btn plain" id="back" style="align-self:flex-start;min-height:38px;padding:6px 12px">← All drills</button>
+   <div class="sheet" style="display:grid;gap:8px"><span class="eyebrow">${LVL[d.lvl]}</span>
+    <h2 style="font-size:22px">${d.title}</h2><p style="margin:0">${d.setup}</p></div>
+   <div class="stmt"><h3>Your answers</h3>${rows}</div>
+   ${DR.checked?`<div class="sheet"><div class="score" style="font-size:32px">${right}/${d.fields.length}</div><div class="muted">${right===d.fields.length?"Perfect. Now try saying the steps out loud as you would in the interview.":"Red boxes show the right figure. Read the walkthrough, then try again."}</div></div>`:""}
+   ${DR.hint&&!DR.reveal&&!DR.checked?`<div class="why"><b>Formula:</b> <span class="mono">${d.f}</span></div>`:""}
+   ${DR.reveal||DR.checked?`<div class="sheet"><div class="label" style="margin-bottom:6px">Walkthrough</div><ol class="steps">${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`:""}
+   <div class="row"><button class="btn" id="check">Check my answer</button>${DR.checked?`<button class="btn ghost" id="retry">Try again</button>`:`<button class="btn ghost" id="hint">Hint</button>`}<button class="btn plain" id="reveal">Show solution</button></div>
+   ${nextDrillBtn(d)}
+  </section>`;
+  $("#back").onclick=()=>{DR.id=null;Drills();};
+  app.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=()=>{DR.vals[inp.dataset.k]=inp.value;if(DR.checked){DR.checked=false;app.querySelectorAll(".fld").forEach(f=>{f.classList.remove("ok","bad");const fx=f.querySelector(".fix");if(fx)fx.remove();});}});
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const k=b.dataset.s;DR.sign[k]=DR.sign[k]<0?1:-1;b.textContent=DR.sign[k]<0?"−":"+";b.classList.toggle("neg",DR.sign[k]<0);});
+  $("#check").onclick=()=>{DR.checked=true;let ok=0;d.fields.forEach(f=>{if(isRight(f,d.ans[f.k],parseVal(f.k)))ok++;});
+    const r=S.drills[d.id]||{tries:0,perfect:false};r.tries++;r.best=Math.max(r.best||0,ok);if(ok===d.fields.length)r.perfect=true;S.drills[d.id]=r;save();Drill();};
+  if($("#hint"))$("#hint").onclick=()=>{DR.hint=1;Drill();};
+  if($("#retry"))$("#retry").onclick=()=>{DR={id:d.id,vals:{},sign:{},checked:false,reveal:false,hint:0};Drill();toTop();};
+  $("#reveal").onclick=()=>{DR.reveal=true;Drill();};
+  const nx=$("#nextd");if(nx)nx.onclick=()=>{DR={id:nx.dataset.n,vals:{},sign:{},checked:false,reveal:false,hint:0};Drill();toTop();};
+}
+function nextDrillBtn(d){const i=DRILLS.indexOf(d);const n=DRILLS[i+1];return n?`<button class="btn plain wide" id="nextd" data-n="${n.id}">Next drill: ${n.title} →</button>`:"";}
+
+/* ---------- Mock interview ---------- */
+let MK=null;
+function Mock(){
+  if(!MK||MK.phase==="setup")return MockSetup();
+  if(MK.phase==="done")return MockDone();
+  const it=MK.items[MK.i], c=BYID[it.id];
+  const R=28,C=2*Math.PI*R;
+  app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Mock interview</h1><span class="num muted">Q${MK.i+1} of ${MK.items.length}</span></div>
+   <div class="card"><div class="row between"><span class="eyebrow">${SECSHORT[c.s]} · ${esc(c.t)}</span><span class="pill p${c.p}">${PRIO[c.p]}</span></div>
+    <div class="q">${c.q}</div>
+    ${it.revealed?"":`<div class="timer" style="margin-top:auto"><svg class="ring" viewBox="0 0 64 64" id="ring"><circle class="bg" cx="32" cy="32" r="${R}"/><circle class="fg" cx="32" cy="32" r="${R}" transform="rotate(-90 32 32)" stroke-dasharray="${C}" stroke-dashoffset="0" id="arc"/></svg>
+     <div><div class="tleft" id="tleft">${MK.secs}s</div><div class="tiny muted" id="tmsg">${it.started?"Answer out loud now":"Take a breath, then start"}</div></div></div>`}
+   </div>
+   ${it.revealed?`<div class="sheet" style="display:grid;gap:12px"><div class="label">Model answer</div><div>${c.a}</div>
+     <div class="label">Tick the points you actually said</div><div class="checklist" id="cl">${c.k.map((k,j)=>`<label><input type="checkbox" data-j="${j}" ${it.hit[j]?"checked":""}><span>${k}</span></label>`).join("")}</div>
+     ${c.w?`<div class="why"><b>Tip:</b> ${c.w}</div>`:""}
+     <button class="btn wide" id="nextq">${MK.i+1<MK.items.length?"Next question":"Finish"}</button></div>`
+   :`<div class="row">${it.started?"":`<button class="btn" id="start">Start ${MK.secs}s timer</button>`}<button class="btn ${it.started?"":"ghost"}" id="rev">${it.started?"I'm done, show answer":"Skip timer, show answer"}</button></div>`}
+  </section>`;
+  if(!it.revealed){
+    const st=$("#start");if(st)st.onclick=()=>{it.started=Date.now();Mock();};
+    $("#rev").onclick=()=>{it.revealed=true;it.took=it.started?Math.round((Date.now()-it.started)/1000):null;Mock();};
+    if(it.started){const tick=()=>{const left=MK.secs-Math.floor((Date.now()-it.started)/1000);const el=$("#tleft");if(!el)return;
+        el.textContent=left>=0?left+"s":"+"+(-left)+"s";const arc=$("#arc");arc.style.strokeDashoffset=String(C*Math.min(1,Math.max(0,1-left/MK.secs)));
+        if(left<0){$("#ring").classList.add("late");$("#tmsg").textContent="Over time. Wrap up in one sentence.";}};
+      tick();timerId=setInterval(tick,1000);}
+  } else {
+    $("#cl").onchange=e=>{const j=+e.target.dataset.j;it.hit[j]=e.target.checked;};
+    $("#nextq").onclick=()=>{MK.i++;if(MK.i>=MK.items.length){MK.phase="done";
+      const pct=Math.round(MK.items.reduce((a,x)=>a+x.hit.filter(Boolean).length/BYID[x.id].k.length,0)/MK.items.length*100);
+      S.mocks.push({d:today(),ts:Date.now(),n:MK.items.length,pct});save();}
+      Mock();toTop();};
+  }
+}
+function MockSetup(){
+  MK=MK||{deck:"all",n:5,secs:60,prio:1,phase:"setup"};
+  const pool=filtered(MK.deck,MK.prio);
+  const last=S.mocks.slice(-5).reverse();
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Mock interview</h1>
+   <p class="muted" style="margin:0">Random questions, a timer, and you answer out loud like the real thing. Then compare with the model answer and tick what you covered.</p>
+   <div class="sheet" style="display:grid;gap:14px">
+    <div><div class="label">Section</div><div class="chips" id="md">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${MK.deck==k}">${l}</button>`).join("")}</div></div>
+    <div><div class="label">Question pool</div><div class="chips" id="mp">${[[1,"Core only"],[2,"Core + Common"],[3,"Everything"]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${MK.prio==k}">${l}</button>`).join("")}</div></div>
+    <div><div class="label">Questions</div><div class="chips" id="mn">${[3,5,8].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${MK.n===n}">${n}</button>`).join("")}</div></div>
+    <div><div class="label">Time per answer</div><div class="chips" id="ms">${[45,60,90].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${MK.secs===n}">${n}s</button>`).join("")}</div></div>
+    <button class="btn wide" id="go">Start interview</button>
+   </div>
+   ${last.length?`<div class="sheet"><div class="label" style="margin-bottom:6px">Recent sessions</div>${last.map(m=>`<div class="row between num small"><span>${m.d===today()?"Today":(today()-m.d)+"d ago"} · ${m.n} Qs</span><span>${m.pct}% of points</span></div>`).join("")}</div>`:""}
+  </section>`;
+  const pick=(id,key,num)=>$(id).onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;MK[key]=num?+b.dataset.v:(b.dataset.v==="all"?"all":+b.dataset.v);MockSetup();};
+  pick("#md","deck");pick("#mp","prio",true);pick("#mn","n",true);pick("#ms","secs",true);
+  $("#go").onclick=()=>{MK.items=shuffle(pool).slice(0,MK.n).map(c=>({id:c.id,started:0,revealed:false,hit:[]}));MK.i=0;MK.phase="run";Mock();};
+}
+function MockDone(){
+  const rows=MK.items.map(x=>{const c=BYID[x.id];const h=x.hit.filter(Boolean).length;return{c,h,n:c.k.length,took:x.took};});
+  const weak=rows.filter(r=>r.h/r.n<0.6);
+  const pct=Math.round(rows.reduce((a,r)=>a+r.h/r.n,0)/rows.length*100);
+  app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Interview debrief</h1>
+   <div class="sheet"><div class="score">${pct}%</div><div class="muted">of key points covered across ${rows.length} answers</div></div>
+   <div class="sheet" style="display:grid;gap:10px">${rows.map(r=>`<div style="display:grid;gap:4px"><div class="small"><b>${r.c.q}</b></div>
+     <div class="row between num tiny"><span class="${r.h/r.n<0.6?"p1":""}">${r.h}/${r.n} points</span><span class="muted">${r.took!=null?r.took+"s":"untimed"}</span></div>
+     <div class="bar"><i class="m" style="width:${r.h/r.n*100}%"></i></div></div>`).join("")}</div>
+   <div class="row">${weak.length?`<button class="btn" id="tofc">Review ${weak.length} weak answer${weak.length>1?"s":""} in flashcards</button>`:""}<button class="btn ghost" id="again">New interview</button></div>
+  </section>`;
+  $("#again").onclick=()=>{MK.phase="setup";Mock();};
+  if(weak.length)$("#tofc").onclick=()=>{FC.mode="study";FC.queue=weak.map(r=>r.c.id);FC.i=0;FC.shown=false;FC.cram=true;FC.key=S.set.deck+"|"+S.set.prio;go("cards");};
+}
+
+route();setSync();
+})();
+</script>
+</body>
+</html>

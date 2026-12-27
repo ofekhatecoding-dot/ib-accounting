@@ -1,13 +1,13 @@
 // Offline support for IB Accounting Trainer.
 // App files: network first (so updates arrive), cached copy when offline.
 // Fonts: cached after first load.
-const VERSION = "ibacct-v3";
+const VERSION = "ibacct-v4";
 const APP = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== "ibacct-fonts").map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("ibacct-") && k !== VERSION && k !== "ibacct-fonts").map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 function timeout(ms){ return new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms)); }
 self.addEventListener("fetch", e => {
@@ -25,6 +25,9 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  // Only this app's own files: leave other apps in sub-folders (like /valuation/) alone.
+  const base = new URL("./", self.location).pathname;
+  if (!url.pathname.startsWith(base) || url.pathname.slice(base.length).includes("/")) return;
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
     try {
