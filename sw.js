@@ -1,7 +1,7 @@
 // Offline support for IB Accounting Trainer.
 // App files: network first (so updates arrive), cached copy when offline.
 // Fonts: cached after first load.
-const VERSION = "ibacct-v2";
+const VERSION = "ibacct-v3";
 const APP = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));

@@ -48,6 +48,7 @@ body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit
 button,input,select{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;text-wrap:balance;margin:0}
 .num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--accent);font-weight:600}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* masthead */
@@ -1030,8 +1031,8 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="M
 const IDB={db:null,
   open(){return new Promise((res)=>{try{const r=indexedDB.open("ibacct",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
     r.onsuccess=()=>{IDB.db=r.result;res(IDB.db);};r.onerror=()=>res(null);}catch(e){res(null);}});},
-  async get(){try{const db=IDB.db||await IDB.open();if(!db)return null;return await new Promise(res=>{const q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){return null;}},
-  async put(v){try{const db=IDB.db||await IDB.open();if(!db)return;db.transaction("kv","readwrite").objectStore("kv").put(v,"state");}catch(e){}}};
+  async get(key="state"){try{const db=IDB.db||await IDB.open();if(!db)return null;return await new Promise(res=>{const q=db.transaction("kv").objectStore("kv").get(key);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){return null;}},
+  async put(v,key="state"){try{const db=IDB.db||await IDB.open();if(!db)return;db.transaction("kv","readwrite").objectStore("kv").put(v,key);}catch(e){}}};
 if(STANDALONE){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))
@@ -1042,8 +1043,8 @@ let dbRef=null, writing=Promise.resolve(), saveTimer=null, dirty=false;
 const hhmm=ts=>{const d=new Date(ts);return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});};
 function setSync(){
   const el=$("#sync");if(!el)return;
-  el.className="sync "+(SAVE.mode==="cloud"||SAVE.mode==="browser"?"cloud":SAVE.mode==="error"?"warn":"");
-  el.textContent=SAVE.mode==="browser"?(INAPP?"✓ saved in app":"✓ saved in this browser"):SAVE.mode==="cloud"?(dirty?"saving…":"✓ saved to account"+(SAVE.at?" "+hhmm(SAVE.at):"")):SAVE.mode==="error"?"⚠ device only":"saved on device";
+  el.className="sync "+(GHB.on()&&GHB.state==="error"?"warn":SAVE.mode==="cloud"||SAVE.mode==="browser"?"cloud":SAVE.mode==="error"?"warn":"");
+  el.textContent=SAVE.mode==="browser"?(GHB.on()?(GHB.state==="error"?"⚠ backup needs a new key":GHB.state==="ok"&&GHB.cfg.at?"✓ backed up "+hhmm(GHB.cfg.at):"✓ saved · backing up…"):(INAPP?"✓ saved in app":"✓ saved in this browser")):SAVE.mode==="cloud"?(dirty?"saving…":"✓ saved to account"+(SAVE.at?" "+hhmm(SAVE.at):"")):SAVE.mode==="error"?"⚠ device only":"saved on device";
   const box=$("#savebox");if(box&&!box.querySelector("details[open]"))box.outerHTML=saveBoxHTML(),bindSaveBox();
 }
 function writeLocal(){if(STANDALONE)IDB.put(JSON.stringify(S));try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
@@ -1058,6 +1059,7 @@ function pushRemote(){
 function save(){
   S.savedAt=Date.now();
   writeLocal();
+  if(GHB.on()){GHB.schedule();setSync();}
   if(!dbRef)return;
   dirty=true;setSync();
   clearTimeout(saveTimer);
@@ -1075,11 +1077,97 @@ async function pullRemote(){
   else{SAVE.mode="cloud";SAVE.at=SAVE.at||Date.now();setSync();}
   return changed;
 }
+/* ---------- automatic backup to the user's GitHub (private gist) ---------- */
+const GH_FILE="ib-accounting-progress.json";
+const GH_TOKEN_URL="https://github.com/settings/tokens/new?scopes=gist&description=IB%20Accounting%20backup";
+const GHB={cfg:{token:"",gist:"",at:0},state:"off",msg:"",timer:null,chain:Promise.resolve(),
+  on(){return STANDALONE&&!!GHB.cfg.token;},
+  saveCfg(){const v=JSON.stringify(GHB.cfg);try{localStorage.setItem("ibacct.gh",v);}catch(e){}IDB.put(v,"gh");},
+  async load(){let raw=null;try{raw=localStorage.getItem("ibacct.gh");}catch(e){}if(!raw)raw=await IDB.get("gh");
+    if(raw){try{GHB.cfg=Object.assign({token:"",gist:"",at:0},JSON.parse(raw));}catch(e){}}
+    if(GHB.cfg.token){GHB.state="ok";GHB.saveCfg();}},
+  async api(path,opts={}){
+    const r=await fetch("https://api.github.com"+path,Object.assign({},opts,{headers:Object.assign({"Authorization":"Bearer "+GHB.cfg.token,"Accept":"application/vnd.github+json"},opts.body?{"Content-Type":"application/json"}:{})}));
+    if(r.status===401||r.status===403)throw{code:"auth"};
+    if(r.status===404)throw{code:"missing"};
+    if(!r.ok)throw{code:"http"};
+    return r.json();},
+  body(){return JSON.stringify({description:"IB Accounting Trainer progress backup (automatic)",public:false,files:{[GH_FILE]:{content:backupText()}}});},
+  async findOrCreate(){
+    const list=await GHB.api("/gists?per_page=100");
+    const g=Array.isArray(list)&&list.find(x=>x&&x.files&&x.files[GH_FILE]);
+    if(g){GHB.cfg.gist=g.id;return false;}
+    const made=await GHB.api("/gists",{method:"POST",body:GHB.body()});GHB.cfg.gist=made.id;return true;},
+  /* pull the backup, merge it in, and upload the merged result if anything differs */
+  async syncNow(keepalive){
+    if(!GHB.on())return;
+    if(!navigator.onLine){GHB.state="pending";setSync();return;}
+    try{
+      let created=false;
+      if(!GHB.cfg.gist)created=await GHB.findOrCreate();
+      let remote=null;
+      if(!created){
+        let g;try{g=await GHB.api("/gists/"+GHB.cfg.gist);}catch(e){if(e.code!=="missing")throw e;GHB.cfg.gist="";created=await GHB.findOrCreate();}
+        const f=g&&g.files&&g.files[GH_FILE];
+        if(f&&f.content){try{remote=JSON.parse(f.content);delete remote.app;}catch(e){remote=null;}}
+      }
+      if(remote){const before=JSON.stringify(S);S=merge(S,remote);if(JSON.stringify(S)!==before){writeLocal();GHB.rerender=true;}}
+      const want=backupText();
+      if(created||!remote||JSON.stringify(Object.assign({app:"ib-accounting-trainer"},remote))!==want){
+        await GHB.api("/gists/"+GHB.cfg.gist,{method:"PATCH",keepalive:!!keepalive&&want.length<60000,body:JSON.stringify({files:{[GH_FILE]:{content:want}}})});}
+      GHB.cfg.at=Date.now();GHB.state="ok";GHB.msg="";GHB.saveCfg();
+    }catch(e){
+      if(e&&e.code==="auth"){GHB.state="error";GHB.msg="Your GitHub backup key stopped working. Make a new key and connect again below. Your progress on this phone is safe.";}
+      else{GHB.state="pending";GHB.msg="";}
+    }
+    setSync();
+    if(GHB.rerender){GHB.rerender=false;const v=(location.hash||"#home").slice(1);if(v==="home"||v==="")route();}
+  },
+  sync(keepalive){GHB.chain=GHB.chain.then(()=>GHB.syncNow(keepalive)).catch(()=>{});return GHB.chain;},
+  schedule(){if(!GHB.on())return;GHB.state=GHB.state==="error"?"error":"pending";clearTimeout(GHB.timer);GHB.timer=setTimeout(()=>GHB.sync(),2500);},
+  async connect(token){
+    GHB.cfg={token:token.trim(),gist:"",at:0};
+    try{await GHB.api("/user");}catch(e){GHB.cfg.token="";throw e;}
+    GHB.saveCfg();GHB.state="pending";await GHB.sync();
+    if(GHB.state!=="ok")throw{code:GHB.state==="error"?"auth":"net"};},
+  disconnect(){GHB.cfg={token:"",gist:"",at:0};GHB.state="off";GHB.saveCfg();setSync();}
+};
+window.addEventListener("online",()=>GHB.sync());
+function ghHTML(){
+  if(!STANDALONE)return "";
+  if(GHB.on()&&GHB.state!=="error")return `<div class="why" style="display:grid;gap:8px"><div><b>☁︎ Automatic backup is on.</b> Every answer is also backed up to your GitHub account by itself${GHB.cfg.at?`; last backup ${hhmm(GHB.cfg.at)}`:""}${GHB.state==="pending"?" (next backup as soon as you're online)":""}. You don't need to save backup files.</div>
+     <div class="row"><button class="btn plain" id="ghnow">Back up now</button><button class="btn plain" id="ghoff" style="color:var(--red)">Turn off</button></div></div>`;
+  return `<details id="ghsetup" ${GHB.state==="error"?"open":""}><summary class="small" style="cursor:pointer"><b>${GHB.state==="error"?"⚠ Fix automatic backup":"Turn on automatic backup (recommended)"}</b></summary>
+    <div style="display:grid;gap:10px;margin-top:10px">
+     <p class="small" style="margin:0">${GHB.msg||"Set this up once and the app backs up every answer to your GitHub account by itself. If your phone ever loses the app's data, connect again and everything comes back."}</p>
+     <ol class="steps small">
+      <li>Tap <a href="${GH_TOKEN_URL}" target="_blank" rel="noopener">Make a backup key on GitHub</a>. Sign in if GitHub asks.</li>
+      <li>Next to <b>Expiration</b>, choose <b>No expiration</b>. Leave everything else as it is.</li>
+      <li>Scroll to the bottom and tap the green <b>Generate token</b>.</li>
+      <li>Copy the code that starts with <span class="mono">ghp_</span>, come back here and paste it below.</li>
+     </ol>
+     <label class="small" for="ghtok">Backup key</label>
+     <input id="ghtok" class="search mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…">
+     <button class="btn" id="ghgo">Connect and back up</button>
+     <p class="tiny muted" style="margin:0">The key only lets this app save one private file on your GitHub, and it stays on this phone. Lost your phone's data? Make a new key, connect again, and the app finds your backup.</p>
+    </div></details>`;
+}
+function bindGh(){
+  const go=$("#ghgo");if(go)go.onclick=async()=>{const v=($("#ghtok").value||"").trim();
+    if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(v)){toast("That doesn't look like a GitHub key. It should start with ghp_.",false);return;}
+    go.disabled=true;go.textContent="Connecting…";
+    try{await GHB.connect(v);route();toast("Automatic backup is on.",true);}
+    catch(e){go.disabled=false;go.textContent="Connect and back up";
+      toast(e&&e.code==="auth"?"GitHub didn't accept that key. Check that you copied the whole code, then try again.":"Couldn't reach GitHub. Check your internet and try again.",false);}};
+  const now=$("#ghnow");if(now)now.onclick=async()=>{now.disabled=true;now.textContent="Backing up…";await GHB.sync();route();toast(GHB.state==="ok"?"Backed up.":"Couldn't reach GitHub. It will back up automatically when you're online.",GHB.state==="ok");};
+  const off=$("#ghoff");if(off)off.onclick=()=>{GHB.disconnect();route();toast("Automatic backup is off. Your backup on GitHub is kept.",true);};
+}
 (async function connect(){
   try{
     if(STANDALONE){SAVE.mode="browser";setSync();
       const raw=await IDB.get();if(raw){try{const before=JSON.stringify(S);S=merge(S,JSON.parse(raw));if(JSON.stringify(S)!==before){writeLocal();route();}}catch(e){}}
       else if(S.savedAt)writeLocal();
+      await GHB.load();setSync();if(GHB.on())GHB.sync();
       return;}
     const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
     if(!db||!user){SAVE.mode="error";setSync();return;}
@@ -1092,22 +1180,25 @@ async function pullRemote(){
 })();
 /* flush when the app is hidden; re-sync when it comes back (picks up progress from your other devices) */
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="hidden"){writeLocal();if(dbRef&&dirty)pushRemote();}
-  else if(dbRef){pullRemote().then(ch=>{if(ch)route();}).catch(()=>{});}
+  if(document.visibilityState==="hidden"){writeLocal();if(dbRef&&dirty)pushRemote();if(GHB.on()&&GHB.state==="pending"){clearTimeout(GHB.timer);GHB.sync(true);}}
+  else{if(dbRef){pullRemote().then(ch=>{if(ch)route();}).catch(()=>{});}if(GHB.on())GHB.sync();}
 });
 window.addEventListener("pagehide",()=>{writeLocal();if(dbRef&&dirty)pushRemote();});
 let downloads=null;
 (async()=>{try{if(window.claude&&window.claude.use){downloads=await window.claude.use("downloads");const b=$("#dl");if(b&&downloads)b.hidden=false;}}catch(e){}})();
 function backupText(){return JSON.stringify(Object.assign({app:"ib-accounting-trainer"},S));}
+
 function saveBoxHTML(){
   const cloud=SAVE.mode==="cloud"||SAVE.mode==="browser";
   const started=Object.keys(S.srs).length;
   return `<div class="sheet savebox ${cloud?"":"warn"}" id="savebox">
    <div class="row between"><h2 style="font-size:20px">Your saved progress</h2><span class="pill" style="color:var(--${cloud?"green":"amber"})">${SAVE.mode==="cloud"?"synced":SAVE.mode==="browser"?(INAPP?"in app":"this browser"):"this device"}</span></div>
-   <p class="small" style="margin:0">${SAVE.mode==="browser"&&INAPP?`Every answer is saved inside this app on your phone, and it works offline. It stays until you delete the app. Once a week, tap <b>Save backup file</b> and choose “Save to Files” so you always have a copy.${started?"":" <b>Studied in Safari or Claude before?</b> Restore that backup below."}`
+   <p class="small" style="margin:0">${SAVE.mode==="browser"&&GHB.on()&&GHB.state!=="error"?`Every answer is saved on this ${INAPP?"phone, inside the app":"browser"}, and backed up to your GitHub automatically.`
+     :SAVE.mode==="browser"&&INAPP?`Every answer is saved inside this app on your phone, and it works offline. It stays until you delete the app. Turn on automatic backup below so you never have to save backups yourself.${started?"":" <b>Studied in Safari or Claude before?</b> Restore that backup below."}`
      :SAVE.mode==="browser"?`Every answer is saved in this browser automatically. It stays here until you clear your browser data. To move to another device or browser, download a backup here and restore it there. Make a backup once a week to be safe.`:cloud?`Every answer is saved to your Claude account automatically${SAVE.at?` (last save ${hhmm(SAVE.at)})`:""}. Open this page from any device where you're signed in and you'll continue where you left off.`
      :`Right now progress is only saved in this browser. Open the page on claude.ai or in the Claude app while signed in so it saves to your account, and keep a backup below.`}</p>
-   <p class="tiny muted" style="margin:0">Saved: ${started} cards studied, ${Object.keys(S.mcq).length} quiz questions, ${Object.keys(S.drills).length} drills, ${S.mocks.length} mock sessions.</p>
+   <p class="tiny muted" style="margin:0">Saved: ${started} card${started===1?"":"s"} studied, ${Object.keys(S.mcq).length} quiz questions, ${Object.keys(S.drills).length} drills, ${S.mocks.length} mock sessions.</p>
+   ${ghHTML()}
    <div class="row"><button class="btn plain" id="dl" ${downloads||STANDALONE?"":"hidden"}>${IOS&&STANDALONE?"Save backup file":"Download backup file"}</button><button class="btn plain" id="copy">Copy backup code</button></div>
    <details><summary class="small" style="cursor:pointer">Restore from a backup</summary>
      <div style="display:grid;gap:8px;margin-top:8px">
@@ -1129,6 +1220,7 @@ function installHTML(){
 }
 function toast(msg,ok){const t=$("#toast");if(t){t.textContent=msg;t.style.color=ok?"var(--green)":"var(--red)";}}
 function bindSaveBox(){
+  bindGh();
   const dl=$("#dl");if(dl)dl.onclick=async()=>{const fname="ib-accounting-progress-"+new Date().toISOString().slice(0,10)+".json";
     if(!downloads&&IOS&&navigator.canShare){try{const f=new File([backupText()],fname,{type:"application/json"});
       if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"IB Accounting backup"});toast("Backup shared. Pick “Save to Files” to keep it.",true);return;}}
