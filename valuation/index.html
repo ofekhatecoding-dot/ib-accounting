@@ -11,18 +11,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IB Valuation">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f2f5ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f2f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121019" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
 <style>
-/* Ledger-paper study app: pale green columnar paper, ink-blue accent, red-pencil for misses.
+/* Ledger-paper study app: pale lavender columnar paper, ink-blue accent, red-pencil for misses.
    Layout: one column, sticky masthead, bottom tab bar, cards with a red ledger margin line. */
 :root{
-  --paper:#f2f5ee; --sheet:#fbfcf8; --ink:#17242c; --muted:#5a6a66; --rule:#cdd9c8;
-  --accent:#0d5d57; --accent-ink:#ffffff; --red:#b3261e; --green:#2b6a39; --amber:#9a6200;
-  --soft:#e6ede2; --redsoft:#f7e4e1; --greensoft:#e1efe2;
+  --paper:#f4f2f8; --sheet:#fcfbfe; --ink:#1d1a2b; --muted:#615b72; --rule:#d8d2e6;
+  --accent:#5a2d8c; --accent-ink:#ffffff; --red:#b3261e; --green:#2b6a39; --amber:#9a6200;
+  --soft:#ece8f4; --redsoft:#f7e4e1; --greensoft:#e1efe2;
   --display:"Newsreader", Georgia, "Times New Roman", serif;
   --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -30,15 +30,15 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#0f1512; --sheet:#151d18; --ink:#e3ebe5; --muted:#93a39b; --rule:#2a3a31;
-    --accent:#7fd0c5; --accent-ink:#0c1a26; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
-    --soft:#1c2620; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
+    --paper:#121019; --sheet:#1a1724; --ink:#ebe8f3; --muted:#9d96b1; --rule:#322c45;
+    --accent:#c7a8f0; --accent-ink:#1a0f2a; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
+    --soft:#231f31; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --paper:#0f1512; --sheet:#151d18; --ink:#e3ebe5; --muted:#93a39b; --rule:#2a3a31;
-  --accent:#7fd0c5; --accent-ink:#0c1a26; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
-  --soft:#1c2620; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
+  --paper:#121019; --sheet:#1a1724; --ink:#ebe8f3; --muted:#9d96b1; --rule:#322c45;
+  --accent:#c7a8f0; --accent-ink:#1a0f2a; --red:#f08d83; --green:#86c993; --amber:#e3b25c;
+  --soft:#231f31; --redsoft:#3a1f1c; --greensoft:#1b3221; color-scheme: dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
