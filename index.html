@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IB Accounting Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IB Accounting">
@@ -1021,16 +1024,29 @@ function merge(a,b){
   return out;
 }
 const STANDALONE=!(window.claude&&window.claude.use);
+const INAPP=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+/* second copy of progress in IndexedDB, so one storage glitch can't lose it */
+const IDB={db:null,
+  open(){return new Promise((res)=>{try{const r=indexedDB.open("ibacct",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+    r.onsuccess=()=>{IDB.db=r.result;res(IDB.db);};r.onerror=()=>res(null);}catch(e){res(null);}});},
+  async get(){try{const db=IDB.db||await IDB.open();if(!db)return null;return await new Promise(res=>{const q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){return null;}},
+  async put(v){try{const db=IDB.db||await IDB.open();if(!db)return;db.transaction("kv","readwrite").objectStore("kv").put(v,"state");}catch(e){}}};
+if(STANDALONE){
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))
+    window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}catch(e){}
+}
 const SAVE={mode:STANDALONE?"browser":"local",at:0,err:""};
 let dbRef=null, writing=Promise.resolve(), saveTimer=null, dirty=false;
 const hhmm=ts=>{const d=new Date(ts);return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});};
 function setSync(){
   const el=$("#sync");if(!el)return;
   el.className="sync "+(SAVE.mode==="cloud"||SAVE.mode==="browser"?"cloud":SAVE.mode==="error"?"warn":"");
-  el.textContent=SAVE.mode==="browser"?"✓ saved in this browser":SAVE.mode==="cloud"?(dirty?"saving…":"✓ saved to account"+(SAVE.at?" "+hhmm(SAVE.at):"")):SAVE.mode==="error"?"⚠ device only":"saved on device";
+  el.textContent=SAVE.mode==="browser"?(INAPP?"✓ saved in app":"✓ saved in this browser"):SAVE.mode==="cloud"?(dirty?"saving…":"✓ saved to account"+(SAVE.at?" "+hhmm(SAVE.at):"")):SAVE.mode==="error"?"⚠ device only":"saved on device";
   const box=$("#savebox");if(box&&!box.querySelector("details[open]"))box.outerHTML=saveBoxHTML(),bindSaveBox();
 }
-function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
+function writeLocal(){if(STANDALONE)IDB.put(JSON.stringify(S));try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
 function pushRemote(){
   if(!dbRef)return Promise.resolve();
   clearTimeout(saveTimer);
@@ -1061,7 +1077,10 @@ async function pullRemote(){
 }
 (async function connect(){
   try{
-    if(STANDALONE){SAVE.mode="browser";setSync();return;}
+    if(STANDALONE){SAVE.mode="browser";setSync();
+      const raw=await IDB.get();if(raw){try{const before=JSON.stringify(S);S=merge(S,JSON.parse(raw));if(JSON.stringify(S)!==before){writeLocal();route();}}catch(e){}}
+      else if(S.savedAt)writeLocal();
+      return;}
     const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
     if(!db||!user){SAVE.mode="error";setSync();return;}
     const id=await user.id(); if(!id){SAVE.mode="error";setSync();return;}
@@ -1084,11 +1103,12 @@ function saveBoxHTML(){
   const cloud=SAVE.mode==="cloud"||SAVE.mode==="browser";
   const started=Object.keys(S.srs).length;
   return `<div class="sheet savebox ${cloud?"":"warn"}" id="savebox">
-   <div class="row between"><h2 style="font-size:20px">Your saved progress</h2><span class="pill" style="color:var(--${cloud?"green":"amber"})">${SAVE.mode==="cloud"?"synced":SAVE.mode==="browser"?"this browser":"this device"}</span></div>
-   <p class="small" style="margin:0">${SAVE.mode==="browser"?`Every answer is saved in this browser automatically. It stays here until you clear your browser data. To move to another device or browser, download a backup here and restore it there. Make a backup once a week to be safe.`:cloud?`Every answer is saved to your Claude account automatically${SAVE.at?` (last save ${hhmm(SAVE.at)})`:""}. Open this page from any device where you're signed in and you'll continue where you left off.`
+   <div class="row between"><h2 style="font-size:20px">Your saved progress</h2><span class="pill" style="color:var(--${cloud?"green":"amber"})">${SAVE.mode==="cloud"?"synced":SAVE.mode==="browser"?(INAPP?"in app":"this browser"):"this device"}</span></div>
+   <p class="small" style="margin:0">${SAVE.mode==="browser"&&INAPP?`Every answer is saved inside this app on your phone, and it works offline. It stays until you delete the app. Once a week, tap <b>Save backup file</b> and choose “Save to Files” so you always have a copy.${started?"":" <b>Studied in Safari or Claude before?</b> Restore that backup below."}`
+     :SAVE.mode==="browser"?`Every answer is saved in this browser automatically. It stays here until you clear your browser data. To move to another device or browser, download a backup here and restore it there. Make a backup once a week to be safe.`:cloud?`Every answer is saved to your Claude account automatically${SAVE.at?` (last save ${hhmm(SAVE.at)})`:""}. Open this page from any device where you're signed in and you'll continue where you left off.`
      :`Right now progress is only saved in this browser. Open the page on claude.ai or in the Claude app while signed in so it saves to your account, and keep a backup below.`}</p>
    <p class="tiny muted" style="margin:0">Saved: ${started} cards studied, ${Object.keys(S.mcq).length} quiz questions, ${Object.keys(S.drills).length} drills, ${S.mocks.length} mock sessions.</p>
-   <div class="row"><button class="btn plain" id="dl" ${downloads||STANDALONE?"":"hidden"}>Download backup file</button><button class="btn plain" id="copy">Copy backup code</button></div>
+   <div class="row"><button class="btn plain" id="dl" ${downloads||STANDALONE?"":"hidden"}>${IOS&&STANDALONE?"Save backup file":"Download backup file"}</button><button class="btn plain" id="copy">Copy backup code</button></div>
    <details><summary class="small" style="cursor:pointer">Restore from a backup</summary>
      <div style="display:grid;gap:8px;margin-top:8px">
       <label class="small" for="bfile">Choose a backup file (.json)</label><input type="file" id="bfile" accept=".json,application/json">
@@ -1098,9 +1118,21 @@ function saveBoxHTML(){
      </div></details>
    <div class="toast" id="toast" aria-live="polite"></div></div>`;
 }
+function installHTML(){
+  if(!STANDALONE||INAPP)return "";
+  const had=Object.keys(S.srs).length+Object.keys(S.mcq).length+Object.keys(S.drills).length>0;
+  return `<div class="sheet" style="display:grid;gap:10px;border-left:4px solid var(--accent)">
+   <h2 style="font-size:20px">Install it as an app</h2>
+   ${IOS?`<ol class="steps"><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>IB Accounting</b> from your Home Screen from now on.</li></ol>`
+     :`<p class="small" style="margin:0">Open your browser menu and choose <b>Install app</b> or <b>Add to Home Screen</b>.</p>`}
+   <p class="small" style="margin:0">The app works offline and keeps its own saved progress.${had?` <b>You already have progress here:</b> tap <b>Copy backup code</b> below, then in the app go to Home → <b>Restore from a backup</b> and paste it.`:""}</p></div>`;
+}
 function toast(msg,ok){const t=$("#toast");if(t){t.textContent=msg;t.style.color=ok?"var(--green)":"var(--red)";}}
 function bindSaveBox(){
   const dl=$("#dl");if(dl)dl.onclick=async()=>{const fname="ib-accounting-progress-"+new Date().toISOString().slice(0,10)+".json";
+    if(!downloads&&IOS&&navigator.canShare){try{const f=new File([backupText()],fname,{type:"application/json"});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"IB Accounting backup"});toast("Backup shared. Pick “Save to Files” to keep it.",true);return;}}
+      catch(e){if(e&&e.name==="AbortError"){toast("Backup cancelled.",false);return;}}}
     if(!downloads){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast("Backup file downloaded.",true);}catch(e){toast("Download didn't work here. Use Copy backup code instead.",false);}return;}
     try{await downloads.save({filename:"ib-accounting-progress-"+new Date().toISOString().slice(0,10)+".json",data:backupText()});toast("Backup file saved.",true);}
     catch(e){toast(e&&e.code==="declined"?"Download cancelled.":"Download isn't available here. Use Copy backup code instead.",false);}};
@@ -1190,7 +1222,7 @@ function Home(){
     <div class="tile"><div class="v">${att?Math.round(cor/att*100)+"%":"–"}</div><div class="k">quiz accuracy${att?` (${att})`:""}</div></div>
     <div class="tile"><div class="v">${dd}<span class="muted" style="font-size:14px">/${DRILLS.length}</span></div><div class="k">drills perfect</div></div>
   </div>
-  ${saveBoxHTML()}
+  ${installHTML()}${saveBoxHTML()}
   <div class="sheet" style="display:grid;gap:12px"><div class="row between"><h2 style="font-size:20px">Progress by section</h2><span class="tiny muted">green = reviewed at 7+ day interval</span></div>${secRows}</div>
   <div class="sheet plan"><h2 style="font-size:20px;margin-bottom:12px">Your 3-week plan</h2>
   <ol>

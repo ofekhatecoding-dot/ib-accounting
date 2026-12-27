@@ -4,4 +4,9 @@ A study app for investment banking interview accounting questions: flashcards wi
 
 Open it at **https://ofekhatecoding-dot.github.io/ib-accounting/**
 
-Progress is saved in your own browser (nothing is uploaded). Use **Download backup file** on the Home tab to move progress between devices.
+## Install on iPhone
+1. Open the link above in Safari.
+2. Tap Share → **Add to Home Screen** → Add.
+3. Open **IB Accounting** from your Home Screen.
+
+The installed app works offline and saves progress inside the app on your phone (nothing is uploaded). Use **Save backup file** on the Home tab to keep a copy in Files.
