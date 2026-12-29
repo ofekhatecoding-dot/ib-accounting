@@ -149,6 +149,12 @@ details.q-item .body{padding:0 14px 14px;display:flex;flex-direction:column;gap:
 .search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet)}
 .grp-h{font-family:var(--display);font-size:20px;margin-top:6px}
 
+.qdots{display:inline-flex;gap:4px;vertical-align:middle}
+.qdots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);display:block}
+.qdots i.on{background:var(--green);border-color:var(--green)}
+.key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.key.m{background:var(--green)} .key.s{background:var(--accent);opacity:.55}
+.chip.guess[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#fff}
 /* quiz */
 .opts{display:grid;gap:8px}
 .opt{text-align:left;border:1.5px solid var(--rule);background:var(--sheet);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
@@ -1304,7 +1310,7 @@ function Home(){
   <div class="tiles">
     <div class="tile"><div class="v">${seen}<span class="muted" style="font-size:14px">/${all.length}</span></div><div class="k">cards started</div></div>
     <div class="tile"><div class="v">${coreSolid}<span class="muted" style="font-size:14px">/${core.length}</span></div><div class="k">core answers solid</div></div>
-    <div class="tile"><div class="v">${att?Math.round(cor/att*100)+"%":"–"}</div><div class="k">quiz accuracy${att?` (${att})`:""}</div></div>
+    <div class="tile"><div class="v">${qstats(MCQ).m}<span class="muted" style="font-size:14px">/${MCQ.length}</span></div><div class="k">quiz questions mastered</div></div>
     <div class="tile"><div class="v">${dd}<span class="muted" style="font-size:14px">/${DRILLS.length}</span></div><div class="k">drills perfect</div></div>
   </div>
   ${installHTML()}${saveBoxHTML()}
@@ -1401,51 +1407,100 @@ function Browse(){
 }
 
 /* ---------- Quiz ---------- */
+/* Tracking: a question is mastered after MASTER correct answers in a row without guessing.
+   A wrong answer resets it to 0. A correct guess doesn't count (no progress) and puts it on the review list. */
+const MASTER=5;
 let QZ=null;
+function qrec(ix){const r=S.mcq[ix];if(!r)return null;if(r.st==null){r.st=r.miss?0:Math.min(r.c||0,1);r.g=r.g||0;r.m=r.st>=MASTER;}return r;}
+function qstats(list){let m=0,p=0,n=0;list.forEach(q=>{const r=qrec(q.ix);if(!r||!r.a)n++;else if(r.m)m++;else p++;});return{m,p,n};}
+function dots(st){return `<span class="qdots" aria-label="${st} of ${MASTER}">${Array.from({length:MASTER},(_,i)=>`<i class="${i<st?"on":""}"></i>`).join("")}</span>`;}
 function Quiz(){
   if(!QZ||QZ.phase==="setup")return QuizSetup();
   if(QZ.phase==="done")return QuizDone();
   const it=QZ.items[QZ.i]; const m=MCQ[it.ix];
-  const picked=it.pick;
+  const picked=it.pick; const r=qrec(m.ix); const st=r?r.st:0;
   const opts=it.order.map((oi,k)=>{let cls="";if(picked!=null){if(oi===m.c)cls="right";else if(oi===picked)cls="wrong";}
     return `<button class="opt ${cls}" data-o="${oi}" ${picked!=null?"disabled":""}><span class="lt">${"ABCD"[k]}</span><span>${m.o[oi]}</span></button>`;}).join("");
   const c=BYID[m.r];
-  app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Quiz</h1><span class="num muted">${QZ.i+1}/${QZ.items.length} · ${QZ.score} right</span></div>
+  let verdict="";
+  if(picked!=null){
+    if(picked===m.c&&!it.guess)verdict=it.mastered?`<div class="verdict ok">Correct. ★ Mastered: this one won't come up again.</div>`:`<div class="verdict ok">Correct. Progress ${it.after}/${MASTER}.</div>`;
+    else if(picked===m.c)verdict=`<div class="verdict" style="color:var(--amber)">Correct, but you guessed, so it doesn't count. It's saved to “Misses & guesses”.</div>`;
+    else verdict=`<div class="verdict no">Not quite. Progress back to 0/${MASTER}.</div>`;
+  }
+  app.innerHTML=`<section class="view fade"><div class="row between"><h1 style="font-size:26px">Quiz</h1><span class="num muted">${QZ.i+1}/${QZ.items.length} · ${QZ.score} right${QZ.guessed?` · ${QZ.guessed} guessed`:""}</span></div>
    <div class="bar"><i class="m" style="width:${(QZ.i)/QZ.items.length*100}%"></i></div>
-   <div class="sheet" style="display:grid;gap:14px"><div class="eyebrow">${SECSHORT[m.s]}</div><h2 style="font-size:21px">${m.q}</h2><div class="opts" id="opts">${opts}</div></div>
-   ${picked!=null?`<div class="sheet" style="display:grid;gap:10px"><div class="verdict ${picked===m.c?"ok":"no"}">${picked===m.c?"Correct.":"Not quite."}</div><div>${m.e}</div>
+   <div class="sheet" style="display:grid;gap:14px"><div class="row between"><span class="eyebrow">${SECSHORT[m.s]}${m.h?" · Hard":""}</span><span class="row tiny muted" style="gap:6px">${r&&r.m?"★ mastered":dots(picked!=null&&it.after!=null?it.after:st)}</span></div>
+    <h2 style="font-size:21px">${m.q}</h2>
+    ${picked==null?`<div class="row between" style="gap:8px"><button class="chip guess" id="guess" aria-pressed="${!!it.guess}">${it.guess?"✓ I'm guessing":"I'm guessing"}</button><span class="tiny muted">Not sure? Tap before you answer.</span></div>`:(it.guess?`<div class="tiny" style="color:var(--amber)">You marked this as a guess.</div>`:"")}
+    <div class="opts" id="opts">${opts}</div></div>
+   ${picked!=null?`<div class="sheet" style="display:grid;gap:10px">${verdict}<div>${m.e}</div>
      ${c?`<details class="q-item"><summary><span class="qt small">Related card: ${c.q}</span></summary><div class="body">${answerHTML(c)}</div></details>`:""}
      <button class="btn wide" id="next">${QZ.i+1<QZ.items.length?"Next question":"See results"}</button></div>`:""}
   </section>`;
-  if(picked==null)$("#opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;it.pick=+b.dataset.o;
-    const ok=it.pick===m.c;if(ok)QZ.score++;const r=S.mcq[m.ix]||{a:0,c:0,miss:false};r.a++;if(ok){r.c++;r.miss=false;}else r.miss=true;S.mcq[m.ix]=r;save();Quiz();};
-  else $("#next").onclick=()=>{QZ.i++;if(QZ.i>=QZ.items.length)QZ.phase="done";Quiz();toTop();};
+  if(picked==null){
+    $("#guess").onclick=()=>{it.guess=!it.guess;const g=$("#guess");g.setAttribute("aria-pressed",String(it.guess));g.textContent=it.guess?"✓ I'm guessing":"I'm guessing";};
+    $("#opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;it.pick=+b.dataset.o;
+      const ok=it.pick===m.c;const rec=qrec(m.ix)||{a:0,c:0,miss:false,st:0,g:0,m:false};
+      rec.a++;rec.t=Date.now();
+      if(ok&&!it.guess){rec.c++;rec.st=Math.min(MASTER,(rec.st||0)+1);rec.miss=false;QZ.score++;if(rec.st>=MASTER&&!rec.m){rec.m=true;it.mastered=true;QZ.newM++;}}
+      else if(ok){rec.g=(rec.g||0)+1;rec.miss=true;QZ.guessed++;}
+      else{rec.st=0;rec.m=false;rec.miss=true;if(it.guess)rec.g=(rec.g||0)+1;}
+      it.after=rec.st;S.mcq[m.ix]=rec;save();Quiz();};
+  } else $("#next").onclick=()=>{QZ.i++;if(QZ.i>=QZ.items.length)QZ.phase="done";Quiz();toTop();};
+}
+function pickQuestions(pool,n){
+  const rec=q=>qrec(q.ix);
+  const seen=shuffle(pool.filter(q=>rec(q)&&rec(q).a>0)).sort((a,b)=>(rec(b).miss?1:0)-(rec(a).miss?1:0));
+  const fresh=shuffle(pool.filter(q=>!(rec(q)&&rec(q).a>0)));
+  let k=Math.min(seen.length,Math.ceil(n/2));if(fresh.length<n-k)k=Math.min(seen.length,n-fresh.length);
+  return shuffle(seen.slice(0,k).concat(fresh.slice(0,n-k)));
 }
 function QuizSetup(){
-  QZ=QZ||{deck:"all",n:10,misses:false,phase:"setup"};
-  const pool=MCQ.filter(m=>(QZ.deck==="all"||m.s==QZ.deck)&&(!QZ.misses||(S.mcq[m.ix]&&S.mcq[m.ix].miss)));
-  const missCount=MCQ.filter(m=>S.mcq[m.ix]&&S.mcq[m.ix].miss).length;
+  QZ=QZ||{deck:"all",n:10,misses:false,hard:false,std:false,incM:false,phase:"setup"};
+  const inDeck=m=>QZ.deck==="all"||m.s==QZ.deck;
+  const live=m=>QZ.incM||!(qrec(m.ix)&&qrec(m.ix).m);
+  const isMiss=m=>{const r=qrec(m.ix);return !!(r&&r.miss);};
+  const pool=MCQ.filter(m=>inDeck(m)&&live(m)&&(!QZ.misses||isMiss(m))&&(!QZ.hard||m.h)&&(!QZ.std||!m.h));
+  const hardCount=MCQ.filter(m=>m.h&&inDeck(m)&&live(m)).length;
+  const stdCount=MCQ.filter(m=>!m.h&&inDeck(m)&&live(m)).length;
+  const missCount=MCQ.filter(m=>inDeck(m)&&isMiss(m)).length;
+  const deckQs=MCQ.filter(inDeck), st=qstats(deckQs), N=deckQs.length;
+  const hasHard=MCQ.some(m=>m.h);
   app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz</h1>
    <p class="muted" style="margin:0">Multiple choice with an explanation after every answer. ${MCQ.length} questions in the bank.</p>
+   <div class="sheet" style="display:grid;gap:10px">
+    <div class="row between"><h2 style="font-size:19px">Your progress${QZ.deck==="all"?"":` · ${SECSHORT[QZ.deck]}`}</h2><span class="num small"><b>${st.m}</b>/${N} mastered</span></div>
+    <div class="bar" role="img" aria-label="${st.m} mastered, ${st.p} in progress, ${st.n} not started"><i class="m" style="width:${st.m/N*100}%"></i><i class="s" style="width:${st.p/N*100}%"></i></div>
+    <div class="row tiny muted" style="gap:14px"><span><span class="key m"></span>Mastered ${st.m}</span><span><span class="key s"></span>In progress ${st.p}</span><span>Not started ${st.n}</span></div>
+    <p class="tiny muted" style="margin:0">A question is mastered after ${MASTER} correct answers in a row without guessing, then it stops appearing. A wrong answer sends it back to 0.</p>
+   </div>
    <div class="sheet" style="display:grid;gap:14px">
     <div><div class="label">Section</div><div class="chips" id="qd">${[["all","All"],[1,SECSHORT[1]],[2,SECSHORT[2]],[3,SECSHORT[3]]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${QZ.deck==k}">${l}</button>`).join("")}</div></div>
     <div><div class="label">Length</div><div class="chips" id="qn">${[5,10,20].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${QZ.n===n}">${n}</button>`).join("")}</div></div>
-    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses}">Any</button><button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Only my misses (${missCount})</button></div></div>
-    <button class="btn wide" id="go" ${pool.length?"":"disabled"}>Start ${Math.min(QZ.n,pool.length)} questions</button>
+    <div><div class="label">Questions</div><div class="chips" id="qm"><button class="chip" data-v="0" aria-pressed="${!QZ.misses&&!QZ.hard&&!QZ.std}">Any</button>${hasHard?`<button class="chip" data-v="3" aria-pressed="${QZ.std}" ${stdCount?"":"disabled"}>Standard only (${stdCount})</button><button class="chip" data-v="2" aria-pressed="${QZ.hard}" ${hardCount?"":"disabled"}>Hard only (${hardCount})</button>`:""}<button class="chip" data-v="1" aria-pressed="${QZ.misses}" ${missCount?"":"disabled"}>Misses & guesses (${missCount})</button></div></div>
+    <div><div class="label">Mastered questions</div><div class="chips" id="qx"><button class="chip" data-v="0" aria-pressed="${!QZ.incM}">Hide</button><button class="chip" data-v="1" aria-pressed="${QZ.incM}" ${st.m||QZ.incM?"":"disabled"}>Include (${st.m})</button></div></div>
+    <button class="btn wide" id="go" ${pool.length?"":"disabled"}>${pool.length?`Start ${Math.min(QZ.n,pool.length)} questions`:"Nothing left here. Include mastered questions or pick another section"}</button>
    </div></section>`;
   $("#qd").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.deck=b.dataset.v==="all"?"all":+b.dataset.v;QuizSetup();};
   $("#qn").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;QZ.n=+b.dataset.v;QuizSetup();};
-  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QuizSetup();};
-  $("#go").onclick=()=>{QZ.items=shuffle(pool).slice(0,QZ.n).map(m=>({ix:m.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
+  $("#qm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.misses=b.dataset.v==="1";QZ.hard=b.dataset.v==="2";QZ.std=b.dataset.v==="3";QuizSetup();};
+  $("#qx").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;QZ.incM=b.dataset.v==="1";QuizSetup();};
+  $("#go").onclick=()=>{QZ.items=pickQuestions(pool,QZ.n).map(m=>({ix:m.ix,order:shuffle([0,1,2,3]),pick:null,guess:false}));QZ.i=0;QZ.score=0;QZ.guessed=0;QZ.newM=0;QZ.phase="run";Quiz();};
 }
 function QuizDone(){
-  const misses=QZ.items.filter(it=>it.pick!==MCQ[it.ix].c);
+  const review=QZ.items.filter(it=>it.pick!==MCQ[it.ix].c||it.guess);
+  const wrong=QZ.items.filter(it=>it.pick!==MCQ[it.ix].c).length;
+  const all=qstats(MCQ);
   app.innerHTML=`<section class="view fade"><h1 style="font-size:26px">Quiz results</h1>
-   <div class="sheet" style="display:grid;gap:6px"><div class="score">${QZ.score}/${QZ.items.length}</div><div class="muted">${QZ.score===QZ.items.length?"Clean sheet.":misses.length+" to review below. They're saved to “Only my misses”."}</div></div>
-   ${misses.map(it=>{const m=MCQ[it.ix];return `<div class="sheet" style="display:grid;gap:6px"><div><b>${m.q}</b></div><div class="small"><span class="verdict no">You:</span> ${m.o[it.pick]}</div><div class="small"><span class="verdict ok">Answer:</span> ${m.o[m.c]}</div><div class="small muted">${m.e}</div></div>`;}).join("")}
-   <div class="row"><button class="btn" id="again">New quiz</button>${misses.length?`<button class="btn ghost" id="redo">Retry misses</button>`:""}</div></section>`;
+   <div class="sheet" style="display:grid;gap:6px"><div class="score">${QZ.score}/${QZ.items.length}</div>
+    <div class="muted">${QZ.guessed?`${QZ.guessed} more right by guessing (not counted). `:""}${wrong?`${wrong} wrong. `:""}${!review.length?"Clean sheet, no guesses.":"Review them below; they're saved to “Misses & guesses”."}</div>
+    ${QZ.newM?`<div class="verdict ok">★ ${QZ.newM} newly mastered</div>`:""}
+    <div class="tiny muted">Overall: ${all.m}/${MCQ.length} mastered · ${all.p} in progress</div></div>
+   ${review.map(it=>{const m=MCQ[it.ix];const ok=it.pick===m.c;return `<div class="sheet" style="display:grid;gap:6px"><div class="row between"><b style="flex:1">${m.q}</b><span class="pill" style="color:var(--${ok?"amber":"red"})">${ok?"Guessed":"Wrong"}</span></div>${ok?"":`<div class="small"><span class="verdict no">You:</span> ${m.o[it.pick]}</div>`}<div class="small"><span class="verdict ok">Answer:</span> ${m.o[m.c]}</div><div class="small muted">${m.e}</div></div>`;}).join("")}
+   <div class="row"><button class="btn" id="again">New quiz</button>${review.length?`<button class="btn ghost" id="redo">Retry misses & guesses</button>`:""}</div></section>`;
   $("#again").onclick=()=>{QZ.phase="setup";QZ.misses=false;Quiz();};
-  if(misses.length)$("#redo").onclick=()=>{QZ.items=shuffle(misses).map(it=>({ix:it.ix,order:shuffle([0,1,2,3]),pick:null}));QZ.i=0;QZ.score=0;QZ.phase="run";Quiz();};
+  if(review.length)$("#redo").onclick=()=>{QZ.items=shuffle(review).map(it=>({ix:it.ix,order:shuffle([0,1,2,3]),pick:null,guess:false}));QZ.i=0;QZ.score=0;QZ.guessed=0;QZ.newM=0;QZ.phase="run";Quiz();};
 }
 
 /* ---------- Drills (valuation math) ---------- */
